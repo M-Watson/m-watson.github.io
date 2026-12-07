@@ -26,18 +26,21 @@
             border-radius: 0.5rem;
         }
         .sidebar {
-            transition: transform 0.3s ease-in-out;
+            transition: transform 0.25s ease-in-out, margin-left 0.25s ease-in-out;
             transform: translateX(0);
         }
         .sidebar.collapsed {
             transform: translateX(-100%);
+        }
+        #macro-editor-view #sidebar.collapsed {
+            margin-left: -20rem;
         }
         #macro-editor-view #sidebar-toggle {
             position: absolute;
             top: 1rem;
             left: 1rem;
             z-index: 50;
-            transition: left 0.3s ease-in-out;
+            transition: left 0.25s ease-in-out;
         }
         .control-panel, .image-panel, .canvas-panel {
             transition: opacity 0.3s ease-in-out;
@@ -79,6 +82,40 @@
             background: #cbd5e1;
             border-radius: 2px;
         }
+
+        /* Refined Minimal Controls for Macro Edit Sidebar */
+        #macro-editor-view input[type=range]::-webkit-slider-thumb {
+            height: 14px;
+            width: 14px;
+            margin-top: -5px;
+            background: #4f46e5;
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+        }
+        #macro-editor-view input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.35);
+        }
+        #macro-editor-view input[type=range]::-webkit-slider-runnable-track {
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 9999px;
+        }
+        #macro-editor-view input[type=color] {
+            -webkit-appearance: none;
+            appearance: none;
+            padding: 0;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        #macro-editor-view input[type=color]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+        #macro-editor-view input[type=color]::-webkit-color-swatch {
+            border: 1px solid rgba(15, 23, 42, 0.15);
+            border-radius: 0.45rem;
+        }
         
 
     </style>
@@ -118,75 +155,115 @@
 
         <!-- Tab 1: Macro Edit View -->
         <div id="macro-editor-view" class="flex-grow flex h-[calc(100vh-3rem)] overflow-hidden relative">
-        <!-- Left Panel: Controls -->
-        <!-- Use arbitrary values for glassmorphism -->
-        <div id="sidebar" class="sidebar w-80 bg-white/90 backdrop-blur-2xl shadow-2xl overflow-y-auto flex-shrink-0 flex flex-col z-20 border-r border-gray-200">
-            <div class="p-6 pb-4 border-b border-gray-100 flex justify-between items-center">
-                <div>
-                    <h1 class="text-xl font-bold text-gray-900">Macro Edit</h1>
-                    <p class="text-xs text-gray-500">Advanced Image & Text Overlay</p>
-                </div>
-
-            </div>
-
-            <!-- Add Tools Section -->
-            <div class="p-4 bg-gray-50 border-b border-gray-100">
-                <div class="grid grid-cols-3 gap-2">
-                    <label for="image-loader" class="flex flex-col items-center justify-center p-2 bg-white border border-gray-200 rounded-lg hover:border-blue-500 hover:text-blue-600 cursor-pointer transition-all shadow-sm">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                        <span class="text-[10px] mt-1 font-semibold uppercase">Media</span>
+        <!-- Left Panel: Minimal Studio Sidebar -->
+        <div id="sidebar" class="sidebar w-80 bg-white flex-shrink-0 flex flex-col z-20 border-r border-slate-200/90 shadow-sm select-none">
+            <!-- Quick-Add Toolbar (Always accessible) -->
+            <div class="p-3 border-b border-slate-100 bg-white flex-shrink-0">
+                <div class="grid grid-cols-3 gap-1.5">
+                    <label for="image-loader" class="flex items-center justify-center gap-1.5 py-2 px-2 bg-slate-50 border border-slate-200/80 rounded-lg text-slate-700 hover:bg-indigo-50/70 hover:border-indigo-300 hover:text-indigo-600 cursor-pointer transition-all text-xs font-medium">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        <span>Media</span>
                     </label>
                     <input type="file" id="image-loader" class="hidden" accept="image/*,video/mp4,video/quicktime,video/webm" multiple/>
-                    
-                    <button id="add-text-btn" class="flex flex-col items-center justify-center p-2 bg-white border border-gray-200 rounded-lg hover:border-blue-500 hover:text-blue-600 transition-all shadow-sm">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
-                        <span class="text-[10px] mt-1 font-semibold uppercase">Text</span>
+
+                    <button id="add-text-btn" class="flex items-center justify-center gap-1.5 py-2 px-2 bg-slate-50 border border-slate-200/80 rounded-lg text-slate-700 hover:bg-indigo-50/70 hover:border-indigo-300 hover:text-indigo-600 transition-all text-xs font-medium">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+                        <span>Text</span>
                     </button>
 
-                    <button id="add-shape-btn" class="flex flex-col items-center justify-center p-2 bg-white border border-gray-200 rounded-lg hover:border-blue-500 hover:text-blue-600 transition-all shadow-sm">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-                        <span class="text-[10px] mt-1 font-semibold uppercase">Shape</span>
+                    <button id="add-shape-btn" class="flex items-center justify-center gap-1.5 py-2 px-2 bg-slate-50 border border-slate-200/80 rounded-lg text-slate-700 hover:bg-indigo-50/70 hover:border-indigo-300 hover:text-indigo-600 transition-all text-xs font-medium">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                        <span>Shape</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Dynamic Content Area -->
-            <div id="dynamic-panel" class="flex-grow overflow-y-auto p-4 space-y-6">
-                
-                <!-- Selection Panel (Visible when an object is selected) -->
-                <div id="selection-panel" class="hidden space-y-6">
-                    <div class="flex items-center justify-between">
-                        <h2 id="selection-title" class="text-sm font-bold text-gray-400 uppercase tracking-wider">Object Properties</h2>
-                        <button id="delete-selected-btn" class="text-red-500 hover:text-red-700 p-1">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
-                        </button>
+            <!-- Sidebar Mode Tabs + Undo/Redo -->
+            <div class="px-3 py-2 border-b border-slate-100 bg-white flex-shrink-0 flex items-center gap-1.5">
+                <div class="flex-grow grid grid-cols-3 gap-0.5 bg-slate-100/90 p-1 rounded-lg">
+                    <button type="button" data-macro-tab="edit" class="macro-tab-btn py-1.5 px-1.5 rounded-md text-xs font-semibold transition-all text-slate-500 hover:text-slate-800">
+                        Edit
+                    </button>
+                    <button type="button" data-macro-tab="layers" class="macro-tab-btn py-1.5 px-1.5 rounded-md text-xs font-semibold transition-all text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1">
+                        <span>Layers</span>
+                        <span id="layer-count-badge" class="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-slate-200/80 text-slate-600">0</span>
+                    </button>
+                    <button type="button" data-macro-tab="canvas" class="macro-tab-btn py-1.5 px-1.5 rounded-md text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm">
+                        Canvas
+                    </button>
+                </div>
+                <div class="flex items-center gap-0.5 flex-shrink-0">
+                    <button id="macro-undo-btn" type="button" title="Undo (Ctrl+Z)" disabled class="p-1.5 rounded-md text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors disabled:opacity-30 disabled:pointer-events-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+                    </button>
+                    <button id="macro-redo-btn" type="button" title="Redo (Ctrl+Y)" disabled class="p-1.5 rounded-md text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors disabled:opacity-30 disabled:pointer-events-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scrollable Panel Body -->
+            <div id="dynamic-panel" class="flex-grow overflow-y-auto p-3 space-y-3 custom-scrollbar select-text">
+
+                <!-- TAB 1: EDIT (Selected Object Properties) -->
+                <div id="macro-tab-edit" class="hidden space-y-3">
+                    <!-- Empty State when nothing selected -->
+                    <div id="edit-empty-state" class="py-10 px-4 text-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 space-y-2">
+                        <div class="w-9 h-9 mx-auto rounded-lg bg-slate-100 text-slate-400 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>
+                        </div>
+                        <p class="text-xs font-semibold text-slate-600">No layer selected</p>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">Click an item on the canvas or in Layers to edit it, or add one above.</p>
                     </div>
 
-                    <!-- Text Properties -->
-                    <div id="text-controls" class="hidden space-y-4">
-                        <div>
-                            <label class="text-xs font-semibold text-gray-500 mb-1 block">Text Content</label>
-                            <textarea id="text-input" rows="2" class="w-full p-2 text-sm border border-gray-200 rounded-md focus:ring-2 focus:ring-blue-500"></textarea>
-                            <p class="text-[10px] text-gray-400 mt-1">Use | to separate multiple strings for cycling.</p>
+                    <!-- Selection Panel (Visible when an object is selected) -->
+                    <div id="selection-panel" class="hidden space-y-3">
+                        <!-- Multi-Select Banner (Visible when 2+ objects are selected) -->
+                        <div id="multi-select-banner" class="hidden bg-indigo-50 border border-indigo-200/80 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+                            <span class="font-semibold text-indigo-700"><span id="multi-select-count">2</span> layers selected</span>
+                            <button id="clear-multi-select-btn" type="button" class="text-[11px] font-medium text-indigo-600 hover:text-indigo-800 underline">Clear</button>
                         </div>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="text-xs font-semibold text-gray-500 mb-1 block">Font Size</label>
-                                <input type="number" id="font-size-input-num" class="w-full p-1 text-sm border border-gray-200 rounded-md">
-                            </div>
-                            <div>
-                                <label class="text-xs font-semibold text-gray-500 mb-1 block">Rotation</label>
-                                <input type="number" id="rotation-input-num" class="w-full p-1 text-sm border border-gray-200 rounded-md">
+
+                        <!-- Selected Object Bar -->
+                        <div class="flex items-center justify-between px-1">
+                            <span id="selection-title" class="text-[11px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-100 px-2.5 py-0.5 rounded-full uppercase tracking-wider">Text</span>
+                            <div class="flex items-center gap-1">
+                                <button id="lock-selected-btn" type="button" title="Lock / unlock layer" class="p-1.5 rounded-md text-slate-400 hover:text-amber-600 hover:bg-amber-50 transition-colors">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+                                </button>
+                                <button id="duplicate-selected-btn" type="button" title="Duplicate (Ctrl+D)" class="p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                </button>
+                                <button id="delete-selected-btn" type="button" title="Delete (Del)" class="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                                </button>
                             </div>
                         </div>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="text-xs font-semibold text-gray-500 mb-1 block">Color</label>
-                                <input type="color" id="color-picker" class="w-full h-8 p-1 border border-gray-200 rounded-md">
+
+                        <!-- Text Properties -->
+                        <div id="text-controls" class="hidden space-y-2.5">
+                            <!-- Content Card -->
+                            <div class="bg-slate-50/70 border border-slate-200/70 rounded-xl p-3 space-y-2">
+                                <label class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">Content</label>
+                                <textarea id="text-input" rows="2" placeholder="Enter text..." class="w-full p-2 text-xs bg-white text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 resize-y"></textarea>
+                                <p class="text-[10px] text-slate-400">Separate phrases with <span class="font-mono text-slate-500">|</span> to cycle text.</p>
+                                <div class="pt-2 border-t border-slate-200/60 flex items-center gap-1.5">
+                                    <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mr-0.5 flex-shrink-0">Cut</span>
+                                    <button id="split-words-btn" type="button" title="Split into separate word layers at spaces" class="flex-1 flex items-center justify-center gap-1 py-1 px-2 text-[11px] font-medium bg-white text-slate-700 border border-slate-200 rounded-lg hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50/50 transition-colors disabled:opacity-40 disabled:pointer-events-none">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+                                        <span>At Space</span>
+                                    </button>
+                                    <button id="split-letters-btn" type="button" title="Split into individual letter layers" class="flex-1 flex items-center justify-center gap-1 py-1 px-2 text-[11px] font-medium bg-white text-slate-700 border border-slate-200 rounded-lg hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50/50 transition-colors disabled:opacity-40 disabled:pointer-events-none">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+                                        <span>Each Letter</span>
+                                    </button>
+                                </div>
                             </div>
-                            <div>
-                                <label class="text-xs font-semibold text-gray-500 mb-1 block">Font</label>
-                                <select id="font-style-select" class="w-full p-1 text-sm border border-gray-200 rounded-md">
+
+                            <!-- Typography Card -->
+                            <div class="bg-slate-50/70 border border-slate-200/70 rounded-xl p-3 space-y-2.5">
+                                <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">Typography</span>
+                                <select id="font-style-select" class="w-full px-2.5 py-1.5 text-xs bg-white text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
                                     <option value="Arial">Arial</option>
                                     <option value="Lobster">Lobster</option>
                                     <option value="Pacifico">Pacifico</option>
@@ -203,118 +280,180 @@
                                     <option value="Dancing Script">Dancing Script</option>
                                     <option value="Permanent Marker">Permanent Marker</option>
                                 </select>
-                            </div>
-                        </div>
-                        <div>
-                            <label class="text-xs font-semibold text-gray-500 mb-1 block">Curve</label>
-                            <input type="range" id="text-curve-input" min="-100" max="100" value="0" class="w-full">
-                        </div>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="text-xs font-semibold text-gray-500 mb-1 block">Outline</label>
-                                <input type="color" id="outline-color-picker" class="w-full h-8 p-1 border border-gray-200 rounded-md">
-                            </div>
-                            <div>
-                                <label class="text-xs font-semibold text-gray-500 mb-1 block">Width</label>
-                                <input type="range" id="outline-width-input" min="0" max="20" class="w-full">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Image Properties -->
-                    <div id="image-controls" class="hidden space-y-4">
-                        <div class="grid grid-cols-2 gap-2">
-                            <button id="img-fit-btn" class="bg-indigo-600/20 text-blue-600 border border-indigo-500/30 font-bold py-1.5 rounded-md hover:bg-indigo-600/40 transition-colors text-xs">Fit Canvas</button>
-                            <button id="img-fill-btn" class="bg-indigo-600/20 text-blue-600 border border-indigo-500/30 font-bold py-1.5 rounded-md hover:bg-indigo-600/40 transition-colors text-xs">Stretch Fill</button>
-                        </div>
-                        <div>
-                            <label class="text-xs font-semibold text-gray-500 mb-1 block">Scale</label>
-                            <input type="range" id="image-size-input" min="10" max="400" class="w-full">
-                        </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <label class="text-[10px] font-semibold text-gray-400 mb-1 block">Pan X</label>
-                                <input type="range" id="crop-pan-x-input" min="-50" max="50" class="w-full">
-                            </div>
-                            <div>
-                                <label class="text-[10px] font-semibold text-gray-400 mb-1 block">Pan Y</label>
-                                <input type="range" id="crop-pan-y-input" min="-50" max="50" class="w-full">
-                            </div>
-                            <div>
-                                <label class="text-[10px] font-semibold text-gray-400 mb-1 block">Crop W</label>
-                                <input type="range" id="crop-width-input" min="1" max="100" class="w-full">
-                            </div>
-                            <div>
-                                <label class="text-[10px] font-semibold text-gray-400 mb-1 block">Crop H</label>
-                                <input type="range" id="crop-height-input" min="1" max="100" class="w-full">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Shape Properties -->
-                    <div id="shape-controls" class="hidden space-y-4">
-                        <div>
-                            <label class="text-xs font-semibold text-gray-500 mb-1 block">Shape Type</label>
-                            <select id="shape-type-select" class="w-full p-1 text-sm border border-gray-200 rounded-md">
-                                <option value="rect">Rectangle</option>
-                                <option value="circle">Circle</option>
-                            </select>
-                        </div>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="text-xs font-semibold text-gray-500 mb-1 block">Width</label>
-                                <input type="number" id="shape-width-input" class="w-full p-1 text-sm border border-gray-200 rounded-md">
-                            </div>
-                            <div>
-                                <label class="text-xs font-semibold text-gray-500 mb-1 block">Height</label>
-                                <input type="number" id="shape-height-input" class="w-full p-1 text-sm border border-gray-200 rounded-md">
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="text-xs font-semibold text-gray-500 mb-1 block">Color</label>
-                                <input type="color" id="shape-color-picker" class="w-full h-8 p-1 border border-gray-200 rounded-md">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Shared Effects/Animation -->
-                    <div class="pt-4 border-t border-gray-100 space-y-4">
-                        <div>
-                            <label class="text-[10px] font-semibold text-gray-500 mb-1 block">Layer Opacity</label>
-                            <input type="range" id="layer-opacity-input" min="0" max="100" class="w-full">
-                        </div>
-                         <details class="group">
-                            <summary class="flex items-center justify-between text-xs font-bold text-gray-400 uppercase tracking-wider cursor-pointer list-none">
-                                <span>Effects & Filters</span>
-                                <svg class="w-4 h-4 group-open:rotate-180 transition-transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-                            </summary>
-                            <div class="pt-3 space-y-3">
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="text-[11px] font-medium text-slate-500 mb-1 block">Size (px)</label>
+                                        <input type="number" id="font-size-input-num" class="w-full px-2 py-1 text-xs bg-white text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                                    </div>
+                                    <div>
+                                        <label class="text-[11px] font-medium text-slate-500 mb-1 block">Rotate (°)</label>
+                                        <input type="number" id="rotation-input-num" class="w-full px-2 py-1 text-xs bg-white text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                                    </div>
+                                </div>
                                 <div>
-                                    <label class="text-[10px] font-semibold text-gray-500 mb-1 block">Filter</label>
-                                    <select id="filter-select" class="w-full p-1 text-sm border border-gray-200 rounded-md">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label class="text-[11px] font-medium text-slate-500">Curve</label>
+                                        <button type="button" id="text-curve-val" title="Click to reset curve" class="text-[11px] font-mono text-slate-500 hover:text-indigo-600 tabular-nums">0</button>
+                                    </div>
+                                    <input type="range" id="text-curve-input" min="-100" max="100" value="0" class="w-full">
+                                </div>
+                            </div>
+
+                            <!-- Fill & Outline Card -->
+                            <div class="bg-slate-50/70 border border-slate-200/70 rounded-xl p-3 space-y-3">
+                                <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">Fill &amp; Outline</span>
+                                <!-- Inner Fill -->
+                                <div class="flex items-center gap-2.5">
+                                    <input type="color" id="color-picker" title="Fill Color" class="w-8 h-8 flex-shrink-0">
+                                    <div class="flex-grow min-w-0">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <label class="text-[11px] font-medium text-slate-600">Fill Opacity</label>
+                                            <span id="fill-opacity-val" class="text-[11px] font-mono text-slate-500 tabular-nums">100%</span>
+                                        </div>
+                                        <input type="range" id="fill-opacity-input" min="0" max="100" value="100" class="w-full">
+                                    </div>
+                                </div>
+                                <!-- Outline -->
+                                <div class="flex items-center gap-2.5 pt-2 border-t border-slate-200/60">
+                                    <input type="color" id="outline-color-picker" title="Outline Color" class="w-8 h-8 flex-shrink-0">
+                                    <div class="flex-grow min-w-0">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <label class="text-[11px] font-medium text-slate-600">Outline Width</label>
+                                            <span id="outline-width-val" class="text-[11px] font-mono text-slate-500 tabular-nums">0px</span>
+                                        </div>
+                                        <input type="range" id="outline-width-input" min="0" max="20" value="0" class="w-full">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Image Properties -->
+                        <div id="image-controls" class="hidden space-y-2.5">
+                            <!-- Framing Card -->
+                            <div class="bg-slate-50/70 border border-slate-200/70 rounded-xl p-3 space-y-2.5">
+                                <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">Framing</span>
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    <button id="img-fit-btn" type="button" class="bg-white text-slate-700 border border-slate-200 font-medium py-1.5 rounded-lg hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50/50 transition-colors text-xs">Fit Canvas</button>
+                                    <button id="img-fill-btn" type="button" class="bg-white text-slate-700 border border-slate-200 font-medium py-1.5 rounded-lg hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50/50 transition-colors text-xs">Stretch Fill</button>
+                                </div>
+                                <div>
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label class="text-[11px] font-medium text-slate-600">Scale</label>
+                                        <span id="image-size-val" class="text-[11px] font-mono text-slate-500 tabular-nums">100%</span>
+                                    </div>
+                                    <input type="range" id="image-size-input" min="10" max="400" class="w-full">
+                                </div>
+                            </div>
+
+                            <!-- Crop & Pan Card -->
+                            <div class="bg-slate-50/70 border border-slate-200/70 rounded-xl p-3 space-y-2.5">
+                                <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">Crop &amp; Pan</span>
+                                <div class="grid grid-cols-2 gap-x-3 gap-y-2.5">
+                                    <div>
+                                        <div class="flex items-center justify-between mb-1">
+                                            <label class="text-[11px] font-medium text-slate-500">Crop W</label>
+                                            <span id="crop-width-val" class="text-[10px] font-mono text-slate-400 tabular-nums">100%</span>
+                                        </div>
+                                        <input type="range" id="crop-width-input" min="1" max="100" class="w-full">
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center justify-between mb-1">
+                                            <label class="text-[11px] font-medium text-slate-500">Crop H</label>
+                                            <span id="crop-height-val" class="text-[10px] font-mono text-slate-400 tabular-nums">100%</span>
+                                        </div>
+                                        <input type="range" id="crop-height-input" min="1" max="100" class="w-full">
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center justify-between mb-1">
+                                            <label class="text-[11px] font-medium text-slate-500">Pan X</label>
+                                            <span id="crop-pan-x-val" class="text-[10px] font-mono text-slate-400 tabular-nums">0</span>
+                                        </div>
+                                        <input type="range" id="crop-pan-x-input" min="-50" max="50" class="w-full">
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center justify-between mb-1">
+                                            <label class="text-[11px] font-medium text-slate-500">Pan Y</label>
+                                            <span id="crop-pan-y-val" class="text-[10px] font-mono text-slate-400 tabular-nums">0</span>
+                                        </div>
+                                        <input type="range" id="crop-pan-y-input" min="-50" max="50" class="w-full">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Shape Properties -->
+                        <div id="shape-controls" class="hidden space-y-2.5">
+                            <div class="bg-slate-50/70 border border-slate-200/70 rounded-xl p-3 space-y-2.5">
+                                <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">Shape</span>
+                                <div class="flex items-center gap-2">
+                                    <select id="shape-type-select" class="flex-grow px-2.5 py-1.5 text-xs bg-white text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                                        <option value="rect">Rectangle</option>
+                                        <option value="circle">Circle</option>
+                                    </select>
+                                    <input type="color" id="shape-color-picker" title="Shape Color" class="w-8 h-8 flex-shrink-0">
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="text-[11px] font-medium text-slate-500 mb-1 block">Width (px)</label>
+                                        <input type="number" id="shape-width-input" class="w-full px-2 py-1 text-xs bg-white text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                                    </div>
+                                    <div>
+                                        <label class="text-[11px] font-medium text-slate-500 mb-1 block">Height (px)</label>
+                                        <input type="number" id="shape-height-input" class="w-full px-2 py-1 text-xs bg-white text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Shared Layer Controls -->
+                        <div class="space-y-2.5">
+                            <!-- Layer Opacity Card -->
+                            <div class="bg-slate-50/70 border border-slate-200/70 rounded-xl p-3">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="text-[11px] font-medium text-slate-600">Layer Opacity</label>
+                                    <span id="layer-opacity-val" class="text-[11px] font-mono text-slate-500 tabular-nums">100%</span>
+                                </div>
+                                <input type="range" id="layer-opacity-input" min="0" max="100" class="w-full">
+                            </div>
+
+                            <!-- Effects & Filters -->
+                            <details class="group bg-slate-50/70 border border-slate-200/70 rounded-xl px-3 py-2.5">
+                                <summary class="flex items-center justify-between text-xs font-semibold text-slate-600 cursor-pointer list-none">
+                                    <div class="flex items-center gap-2">
+                                        <span>Effects &amp; Filters</span>
+                                        <span id="filter-active-badge" class="hidden text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-indigo-100 text-indigo-700 capitalize"></span>
+                                    </div>
+                                    <svg class="w-3.5 h-3.5 text-slate-400 group-open:rotate-180 transition-transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                                </summary>
+                                <div class="pt-2.5 mt-2 border-t border-slate-200/60 space-y-2.5">
+                                    <select id="filter-select" class="w-full px-2.5 py-1.5 text-xs bg-white text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
                                         <option value="none">None</option>
-                                        <option value="bw">B&W</option>
+                                        <option value="bw">Black &amp; White</option>
                                         <option value="blur">Blur</option>
                                         <option value="glitch">Glitch</option>
                                         <option value="cartoon">Cartoon</option>
                                     </select>
+                                    <div id="filter-strength-wrap">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <label class="text-[11px] font-medium text-slate-500">Strength</label>
+                                            <span id="filter-strength-val" class="text-[11px] font-mono text-slate-400 tabular-nums">100%</span>
+                                        </div>
+                                        <input type="range" id="filter-strength-input" min="0" max="100" class="w-full">
+                                    </div>
                                 </div>
-                                <div>
-                                    <input type="range" id="filter-strength-input" min="0" max="100" class="w-full">
-                                </div>
-                            </div>
-                        </details>
+                            </details>
 
-                        <details class="group">
-                            <summary class="flex items-center justify-between text-xs font-bold text-gray-400 uppercase tracking-wider cursor-pointer list-none">
-                                <span>Animation</span>
-                                <svg class="w-4 h-4 group-open:rotate-180 transition-transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-                            </summary>
-                            <div class="pt-3 space-y-3">
-                                <div>
-                                    <label class="text-[10px] font-semibold text-gray-500 mb-1 block">Type</label>
-                                    <select id="animation-type-select" class="w-full p-1 text-sm border border-gray-200 rounded-md">
+                            <!-- Animation -->
+                            <details class="group bg-slate-50/70 border border-slate-200/70 rounded-xl px-3 py-2.5">
+                                <summary class="flex items-center justify-between text-xs font-semibold text-slate-600 cursor-pointer list-none">
+                                    <div class="flex items-center gap-2">
+                                        <span>Animation</span>
+                                        <span id="anim-active-badge" class="hidden text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-indigo-100 text-indigo-700 capitalize"></span>
+                                    </div>
+                                    <svg class="w-3.5 h-3.5 text-slate-400 group-open:rotate-180 transition-transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                                </summary>
+                                <div class="pt-2.5 mt-2 border-t border-slate-200/60 space-y-2.5">
+                                    <select id="animation-type-select" class="w-full px-2.5 py-1.5 text-xs bg-white text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
                                         <option value="none">None</option>
                                         <option value="pulse">Pulse</option>
                                         <option value="float">Float</option>
@@ -327,120 +466,148 @@
                                         <option value="blink">Blink</option>
                                         <option value="slide">Slide</option>
                                     </select>
+                                    <div id="animation-speed-wrap">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <label class="text-[11px] font-medium text-slate-500">Speed</label>
+                                            <span id="animation-speed-val" class="text-[11px] font-mono text-slate-400 tabular-nums">50</span>
+                                        </div>
+                                        <input type="range" id="animation-speed-input" min="1" max="100" class="w-full">
+                                    </div>
                                 </div>
-                                <div>
-                                    <input type="range" id="animation-speed-input" min="1" max="100" class="w-full">
-                                </div>
-                            </div>
-                        </details>
+                            </details>
 
-                        <details class="group">
-                            <summary class="flex items-center justify-between text-xs font-bold text-gray-400 uppercase tracking-wider cursor-pointer list-none">
-                                <span>Alignment & Matching</span>
-                                <svg class="w-4 h-4 group-open:rotate-180 transition-transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-                            </summary>
-                            <div class="pt-3 space-y-3">
-                                <div>
-                                    <label class="text-[10px] font-semibold text-gray-500 mb-1 block">Target Layer</label>
-                                    <select id="match-target-select" class="w-full p-1 text-sm border border-gray-200 rounded-md">
-                                        <!-- Options populated dynamically -->
-                                    </select>
+                            <!-- Alignment & Matching -->
+                            <details class="group bg-slate-50/70 border border-slate-200/70 rounded-xl px-3 py-2.5">
+                                <summary class="flex items-center justify-between text-xs font-semibold text-slate-600 cursor-pointer list-none">
+                                    <span>Align &amp; Match</span>
+                                    <svg class="w-3.5 h-3.5 text-slate-400 group-open:rotate-180 transition-transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                                </summary>
+                                <div class="pt-2.5 mt-2 border-t border-slate-200/60 space-y-2.5">
+                                    <div class="grid grid-cols-3 gap-1.5">
+                                        <button id="align-center-h-btn" type="button" title="Center horizontally" class="bg-white text-slate-700 border border-slate-200 font-medium py-1 rounded-lg hover:bg-slate-100 transition-colors text-[11px]">Center H</button>
+                                        <button id="align-center-v-btn" type="button" title="Center vertically" class="bg-white text-slate-700 border border-slate-200 font-medium py-1 rounded-lg hover:bg-slate-100 transition-colors text-[11px]">Center V</button>
+                                        <button id="align-baseline-btn" type="button" title="Align selected layers to same row & even horizontal spacing" class="bg-white text-slate-700 border border-slate-200 font-medium py-1 rounded-lg hover:bg-slate-100 transition-colors text-[11px] disabled:opacity-40">Even Row</button>
+                                    </div>
+                                    <div class="pt-2 border-t border-slate-200/60 space-y-2">
+                                        <div>
+                                            <label class="text-[11px] font-medium text-slate-500 mb-1 block">Match Target Layer</label>
+                                            <select id="match-target-select" class="w-full px-2.5 py-1.5 text-xs bg-white text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                                                <!-- Options populated dynamically -->
+                                            </select>
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-1.5">
+                                            <button id="match-size-btn" type="button" class="bg-white text-slate-700 border border-slate-200 font-medium py-1.5 rounded-lg hover:bg-slate-100 transition-colors text-[11px] disabled:opacity-40">Match Size</button>
+                                            <button id="match-pos-btn" type="button" class="bg-white text-slate-700 border border-slate-200 font-medium py-1.5 rounded-lg hover:bg-slate-100 transition-colors text-[11px] disabled:opacity-40">Match Pos</button>
+                                            <button id="match-both-btn" type="button" class="col-span-2 bg-indigo-50 text-indigo-700 border border-indigo-200/80 font-semibold py-1.5 rounded-lg hover:bg-indigo-100 transition-colors text-[11px] disabled:opacity-40">Match Size &amp; Position</button>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="grid grid-cols-2 gap-2">
-                                    <button id="match-size-btn" class="bg-gray-100 text-gray-700 border border-gray-300 font-semibold py-1.5 rounded-md hover:bg-gray-200 transition-colors text-[10px]">Match Size</button>
-                                    <button id="match-pos-btn" class="bg-gray-100 text-gray-700 border border-gray-300 font-semibold py-1.5 rounded-md hover:bg-gray-200 transition-colors text-[10px]">Match Pos</button>
-                                    <button id="match-both-btn" class="col-span-2 bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold py-1.5 rounded-md hover:bg-indigo-100 transition-colors text-[10px]">Match Size & Position</button>
-                                </div>
-                            </div>
-                        </details>
+                            </details>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Global Panel (Visible when nothing is selected) -->
-                <div id="global-panel" class="space-y-6">
-                    <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Canvas Settings</h2>
-                    <div class="space-y-4">
-                        <div>
-                            <label class="text-xs font-semibold text-gray-500 mb-1 block">Background Color</label>
-                            <div class="flex items-center space-x-2">
-                                <input type="color" id="background-color-input" class="w-10 h-8 p-1 border border-gray-200 rounded-md">
-                                <label class="flex items-center text-xs text-gray-600 cursor-pointer">
-                                    <input type="checkbox" id="transparent-bg-checkbox" class="mr-1"> Transparent
-                                </label>
+                <!-- TAB 2: LAYERS -->
+                <div id="macro-tab-layers" class="hidden space-y-2.5">
+                    <div class="flex items-center justify-between px-1">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Layer Stack</span>
+                        <span class="text-[10px] text-slate-400">Shift+click to multi-select</span>
+                    </div>
+                    <div id="layer-list" class="space-y-1.5">
+                        <!-- Layers will be injected here -->
+                    </div>
+                </div>
+
+                <!-- TAB 3: CANVAS (Global Settings & Templates) -->
+                <div id="global-panel" class="space-y-3">
+                    <!-- Background Card -->
+                    <div class="bg-slate-50/70 border border-slate-200/70 rounded-xl p-3 space-y-2.5">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">Background</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <input type="color" id="background-color-input" value="#0f172a" class="w-8 h-8 flex-shrink-0">
+                                <span id="bg-color-hex" class="text-xs font-mono text-slate-500 uppercase">#0f172a</span>
                             </div>
+                            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer bg-white border border-slate-200 px-2.5 py-1.5 rounded-lg hover:border-slate-300 transition-colors">
+                                <input type="checkbox" id="transparent-bg-checkbox" class="rounded text-indigo-600 focus:ring-indigo-500">
+                                <span>Transparent</span>
+                            </label>
                         </div>
                     </div>
 
-                    <div class="pt-6 border-t border-gray-100">
-                        <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Templates & Layout</h2>
-                        <div class="space-y-3">
-                            <select id="template-select" class="w-full p-1 text-sm border border-gray-200 rounded-md">
-                                <option value="none">Freeform (No Template)</option>
-                                <option value="reddit-square">Reddit / IG Square (1:1)</option>
-                                <option value="reddit-portrait">Reddit / IG Portrait (4:5)</option>
-                                <option value="bluesky-landscape">Bluesky / Twitter (16:9)</option>
-                                <option value="meme-classic">Classic Meme (1:1)</option>
-                                <option value="split-2-h">Split 2-Photo Horizontal (1:1)</option>
-                            </select>
-                            <button id="apply-template-btn" class="w-full bg-indigo-600 text-white font-bold py-2 rounded-md hover:bg-indigo-700 transition-colors text-sm">
-                                Apply Template
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="pt-6 border-t border-gray-100">
-                        <h2 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Export</h2>
-                        <div class="space-y-3">
-                            <div>
-                                <label class="text-xs font-semibold text-gray-500 mb-1 block">Size (Max Side)</label>
-                                <select id="export-size-select" class="w-full p-1 text-sm border border-gray-200 rounded-md">
-                                    <option value="original">Original</option>
-                                    <option value="1920">1080p (1920)</option>
-                                    <option value="1080">720p (1080)</option>
-                                    <option value="600">Web (600)</option>
-                                </select>
-                            </div>
-                            <button id="export-png-button" class="w-full bg-blue-600 text-white font-bold py-2 rounded-md hover:bg-blue-700 transition-colors text-sm disabled:opacity-50">
-                                Export PNG
-                            </button>
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label class="text-[10px] font-semibold text-gray-500 mb-1 block">Time/Frame (s)</label>
-                                    <input type="text" inputmode="decimal" id="export-gif-duration" value="0.5" placeholder="0.5" class="w-full p-1 text-sm bg-white text-gray-800 border border-gray-200 rounded-md focus:outline-none focus:border-indigo-500">
-                                </div>
-                                <div class="flex items-end">
-                                    <button id="export-gif-button" class="w-full bg-orange-500 text-white font-bold py-1.5 rounded-md hover:bg-orange-600 transition-colors text-sm disabled:opacity-50 h-[30px]">
-                                        GIF
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
+                    <!-- Templates Card -->
+                    <div class="bg-slate-50/70 border border-slate-200/70 rounded-xl p-3 space-y-2.5">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">Templates &amp; Ratio</span>
+                        <select id="template-select" class="w-full px-2.5 py-1.5 text-xs bg-white text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                            <option value="none">Freeform (No Template)</option>
+                            <option value="reddit-square">Reddit / IG Square (1:1)</option>
+                            <option value="reddit-portrait">Reddit / IG Portrait (4:5)</option>
+                            <option value="bluesky-landscape">Bluesky / Twitter (16:9)</option>
+                            <option value="meme-classic">Classic Meme (1:1)</option>
+                            <option value="split-2-h">Split 2-Photo Horizontal (1:1)</option>
+                        </select>
+                        <button id="apply-template-btn" type="button" class="w-full bg-slate-800 text-white font-semibold py-1.5 rounded-lg hover:bg-slate-900 transition-colors text-xs">
+                            Apply Template
+                        </button>
                     </div>
                 </div>
             </div>
 
-            <!-- Layers Section (Always visible at bottom) -->
-            <div class="p-4 border-t border-gray-100 bg-gray-50 max-h-64 flex flex-col">
-                <h2 class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">Layers</h2>
-                <div id="layer-list" class="space-y-1 overflow-y-auto flex-grow custom-scrollbar">
-                    <!-- Layers will be injected here -->
+            <!-- Sticky Export Footer (Always accessible regardless of selection or tab) -->
+            <div class="p-3 border-t border-slate-200/90 bg-slate-50/90 flex-shrink-0 space-y-2">
+                <div class="flex items-center gap-1.5">
+                    <select id="export-size-select" title="Export Size (Max Side)" class="flex-grow px-2 py-1.5 text-xs bg-white text-slate-700 border border-slate-200 rounded-lg focus:outline-none focus:border-indigo-500">
+                        <option value="original">Original Size</option>
+                        <option value="1920">1080p (1920px)</option>
+                        <option value="1080">720p (1080px)</option>
+                        <option value="600">Web (600px)</option>
+                    </select>
+                    <div class="flex items-center bg-white border border-slate-200 rounded-lg px-2 py-1 w-20 flex-shrink-0" title="GIF time per frame in seconds">
+                        <input type="text" inputmode="decimal" id="export-gif-duration" value="0.5" placeholder="0.5" class="w-full text-xs text-slate-800 bg-transparent focus:outline-none text-right pr-1 font-mono">
+                        <span class="text-[10px] text-slate-400 font-medium">s/f</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button id="export-png-button" type="button" class="flex-1 bg-indigo-600 text-white font-semibold py-2 rounded-lg hover:bg-indigo-700 transition-colors text-xs shadow-sm disabled:opacity-50">
+                        Export PNG
+                    </button>
+                    <button id="copy-png-button" type="button" title="Copy PNG to clipboard" class="px-2.5 py-2 bg-white text-slate-700 border border-slate-200 rounded-lg hover:border-indigo-300 hover:text-indigo-600 hover:bg-indigo-50/50 transition-colors text-xs font-semibold shadow-sm flex items-center justify-center gap-1 disabled:opacity-50">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        <span>Copy</span>
+                    </button>
+                    <button id="export-gif-button" type="button" class="px-3 bg-amber-500 text-white font-semibold py-2 rounded-lg hover:bg-amber-600 transition-colors text-xs shadow-sm disabled:opacity-50">
+                        GIF
+                    </button>
                 </div>
             </div>
         </div>
 
         <!-- Right Panel: Canvas -->
-        <div id="canvas-container" class="flex-grow flex items-center justify-center bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-gray-100 via-gray-200 to-gray-300 p-4 pb-28 overflow-auto relative transition-opacity duration-200">
+        <div id="canvas-container" class="flex-grow flex items-center justify-center bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-gray-100 via-gray-200 to-gray-300 p-4 pb-14 overflow-auto relative transition-all duration-200">
              <button id="sidebar-toggle" class="absolute top-4 left-4 bg-white/80 backdrop-blur-xl border border-gray-200 p-2 rounded-full shadow-lg z-10 hover:bg-gray-50 hover:scale-105 transition-all text-gray-600">
                 <svg id="toggle-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
             </button>
             <canvas id="image-canvas" class="shadow-[0_0_50px_rgba(0,0,0,0.5)] border border-gray-400/30"></canvas>
             
-            <!-- Timeline Panel -->
-            <div id="timeline-panel" class="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-xl border border-gray-200 rounded-lg p-3 flex space-x-3 overflow-x-auto custom-scrollbar z-10 shadow-lg items-center">
-                <div id="timeline-thumbnails" class="flex space-x-2 items-center"></div>
-                <button id="add-frame-btn" class="flex-shrink-0 w-16 h-16 bg-gray-100/50 rounded-md border-2 border-dashed border-gray-300 hover:border-blue-500 flex items-center justify-center text-gray-400 hover:text-blue-600 transition-colors" title="Add Frame">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                </button>
+            <!-- Collapsible Timeline Panel -->
+            <div id="timeline-panel" class="absolute bottom-3 left-1/2 -translate-x-1/2 max-w-[calc(100%-2rem)] bg-white/95 backdrop-blur-xl border border-slate-200 rounded-xl shadow-lg z-10 transition-all">
+                <div class="flex items-center justify-between gap-3 px-3 py-1.5">
+                    <button id="timeline-toggle-btn" type="button" class="flex items-center gap-2 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors">
+                        <svg id="timeline-chevron" class="w-3.5 h-3.5 text-slate-400 transition-transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+                        <span>Frames</span>
+                        <span id="timeline-frame-count" class="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600">1</span>
+                    </button>
+                    <button id="add-frame-quick-btn" type="button" title="Add new frame" class="flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2 py-0.5 rounded-md transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        <span>Add</span>
+                    </button>
+                </div>
+                <div id="timeline-tray" class="hidden px-3 pb-2.5 pt-1 border-t border-slate-100 flex space-x-2.5 overflow-x-auto custom-scrollbar items-center">
+                    <div id="timeline-thumbnails" class="flex space-x-2 items-center"></div>
+                    <button id="add-frame-btn" type="button" class="flex-shrink-0 w-14 h-14 bg-slate-50 rounded-lg border-2 border-dashed border-slate-300 hover:border-indigo-500 flex items-center justify-center text-slate-400 hover:text-indigo-600 transition-colors" title="Add Frame">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    </button>
+                </div>
             </div>
         </div>
         </div>
@@ -1015,13 +1182,24 @@
     const addTextBtn = document.getElementById('add-text-btn');
     const addShapeBtn = document.getElementById('add-shape-btn');
     const exportPngButton = document.getElementById('export-png-button');
+    const copyPngButton = document.getElementById('copy-png-button');
     const exportGifButton = document.getElementById('export-gif-button');
     const exportGifDurationInput = document.getElementById('export-gif-duration');
     const canvas = document.getElementById('image-canvas');
     const canvasContainer = document.getElementById('canvas-container');
     const ctx = canvas.getContext('2d', { alpha: true });
     
-    // Panels
+    // Panels & Tabs
+    const macroTabButtons = document.querySelectorAll('.macro-tab-btn');
+    const macroUndoBtn = document.getElementById('macro-undo-btn');
+    const macroRedoBtn = document.getElementById('macro-redo-btn');
+    const macroTabEdit = document.getElementById('macro-tab-edit');
+    const macroTabLayers = document.getElementById('macro-tab-layers');
+    const editEmptyState = document.getElementById('edit-empty-state');
+    const layerCountBadge = document.getElementById('layer-count-badge');
+    const multiSelectBanner = document.getElementById('multi-select-banner');
+    const multiSelectCount = document.getElementById('multi-select-count');
+    const clearMultiSelectBtn = document.getElementById('clear-multi-select-btn');
     const selectionPanel = document.getElementById('selection-panel');
     const globalPanel = document.getElementById('global-panel');
     const textControls = document.getElementById('text-controls');
@@ -1033,21 +1211,32 @@
     const toggleIcon = document.getElementById('toggle-icon');
     const layerList = document.getElementById('layer-list');
 
-    // Inputs
+    // Inputs & Live Value Readouts
     const textInput = document.getElementById('text-input');
+    const splitWordsBtn = document.getElementById('split-words-btn');
+    const splitLettersBtn = document.getElementById('split-letters-btn');
     const fontSizeInputNum = document.getElementById('font-size-input-num');
     const rotationInputNum = document.getElementById('rotation-input-num');
     const colorPicker = document.getElementById('color-picker');
+    const fillOpacityInput = document.getElementById('fill-opacity-input');
+    const fillOpacityVal = document.getElementById('fill-opacity-val');
     const fontStyleSelect = document.getElementById('font-style-select');
     const outlineColorPicker = document.getElementById('outline-color-picker');
     const outlineWidthInput = document.getElementById('outline-width-input');
+    const outlineWidthVal = document.getElementById('outline-width-val');
     const textCurveInput = document.getElementById('text-curve-input');
+    const textCurveVal = document.getElementById('text-curve-val');
     
     const imageSizeInput = document.getElementById('image-size-input');
+    const imageSizeVal = document.getElementById('image-size-val');
     const cropPanXInput = document.getElementById('crop-pan-x-input');
+    const cropPanXVal = document.getElementById('crop-pan-x-val');
     const cropPanYInput = document.getElementById('crop-pan-y-input');
+    const cropPanYVal = document.getElementById('crop-pan-y-val');
     const cropWidthInput = document.getElementById('crop-width-input');
+    const cropWidthVal = document.getElementById('crop-width-val');
     const cropHeightInput = document.getElementById('crop-height-input');
+    const cropHeightVal = document.getElementById('crop-height-val');
     const imgFitBtn = document.getElementById('img-fit-btn');
     const imgFillBtn = document.getElementById('img-fill-btn');
 
@@ -1056,21 +1245,39 @@
     const shapeHeightInput = document.getElementById('shape-height-input');
     const shapeColorPicker = document.getElementById('shape-color-picker');
     const layerOpacityInput = document.getElementById('layer-opacity-input');
+    const layerOpacityVal = document.getElementById('layer-opacity-val');
 
     const filterSelect = document.getElementById('filter-select');
     const filterStrengthInput = document.getElementById('filter-strength-input');
+    const filterStrengthVal = document.getElementById('filter-strength-val');
+    const filterStrengthWrap = document.getElementById('filter-strength-wrap');
+    const filterActiveBadge = document.getElementById('filter-active-badge');
     const animationTypeSelect = document.getElementById('animation-type-select');
     const animationSpeedInput = document.getElementById('animation-speed-input');
+    const animationSpeedVal = document.getElementById('animation-speed-val');
+    const animationSpeedWrap = document.getElementById('animation-speed-wrap');
+    const animActiveBadge = document.getElementById('anim-active-badge');
 
     const bgColorInput = document.getElementById('background-color-input');
+    const bgColorHex = document.getElementById('bg-color-hex');
     const transparentBgCheckbox = document.getElementById('transparent-bg-checkbox');
     const exportSizeSelect = document.getElementById('export-size-select');
+    const lockSelectedBtn = document.getElementById('lock-selected-btn');
+    const duplicateSelectedBtn = document.getElementById('duplicate-selected-btn');
     const deleteSelectedBtn = document.getElementById('delete-selected-btn');
     const templateSelect = document.getElementById('template-select');
     const applyTemplateBtn = document.getElementById('apply-template-btn');
     const timelineThumbnails = document.getElementById('timeline-thumbnails');
     const addFrameBtn = document.getElementById('add-frame-btn');
+    const addFrameQuickBtn = document.getElementById('add-frame-quick-btn');
+    const timelineToggleBtn = document.getElementById('timeline-toggle-btn');
+    const timelineChevron = document.getElementById('timeline-chevron');
+    const timelineFrameCount = document.getElementById('timeline-frame-count');
+    const timelineTray = document.getElementById('timeline-tray');
 
+    const alignCenterHBtn = document.getElementById('align-center-h-btn');
+    const alignCenterVBtn = document.getElementById('align-center-v-btn');
+    const alignBaselineBtn = document.getElementById('align-baseline-btn');
     const matchTargetSelect = document.getElementById('match-target-select');
     const matchSizeBtn = document.getElementById('match-size-btn');
     const matchPosBtn = document.getElementById('match-pos-btn');
@@ -1081,19 +1288,173 @@
     let currentFrameIndex = 0;
     
     let objects = framesList[0].objects;
+    let selectedObjectIds = [];
     let selectedObjectId = null;
     let dragOffsetX, dragOffsetY;
+    let dragStartMouse = { x: 0, y: 0 };
+    let dragStartPositions = new Map();
+    let didTransform = false;
     let currentAction = null; // 'dragging', 'resizing', 'rotating'
     let canvasBackgroundColor = framesList[0].bgColor;
     let dragStartData = {};
+    let activeSnapGuides = { x: null, y: null };
     const HANDLE_SIZE = 10;
+    const SNAP_THRESHOLD = 6;
     
-    // Templates State
+    // Templates & Layout State
     let useFixedRatio = false;
     let targetWidth = 1080;
     let targetHeight = 1080;
+    let activeMacroTab = 'canvas'; // 'edit' | 'layers' | 'canvas'
+    let timelineExpanded = false;
+
+    // Undo / Redo History
+    let macroHistory = [];
+    let macroHistoryIndex = -1;
+    const MAX_MACRO_HISTORY = 50;
+    let historyDebounceTimer = null;
+
+    function showMacroToast(message) {
+        const toast = document.getElementById('wp-toast');
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toast._macroTimer);
+        toast._macroTimer = setTimeout(() => {
+            toast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+            toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2000);
+    }
+
+    function getSelectedObjects() {
+        return objects.filter(o => selectedObjectIds.includes(o.id));
+    }
+
+    function snapshotMacroState() {
+        framesList[currentFrameIndex].objects = objects;
+        framesList[currentFrameIndex].bgColor = canvasBackgroundColor;
+        return {
+            framesList: framesList.map(f => ({
+                id: f.id,
+                bgColor: f.bgColor,
+                objects: f.objects.map(o => ({ ...o }))
+            })),
+            currentFrameIndex,
+            useFixedRatio,
+            targetWidth,
+            targetHeight,
+            selectedObjectIds: [...selectedObjectIds]
+        };
+    }
+
+    function updateHistoryButtons() {
+        if (macroUndoBtn) macroUndoBtn.disabled = macroHistoryIndex <= 0;
+        if (macroRedoBtn) macroRedoBtn.disabled = macroHistoryIndex >= macroHistory.length - 1;
+    }
+
+    function pushMacroHistory() {
+        clearTimeout(historyDebounceTimer);
+        macroHistory = macroHistory.slice(0, macroHistoryIndex + 1);
+        macroHistory.push(snapshotMacroState());
+        if (macroHistory.length > MAX_MACRO_HISTORY) {
+            macroHistory.shift();
+        }
+        macroHistoryIndex = macroHistory.length - 1;
+        updateHistoryButtons();
+    }
+
+    function scheduleHistoryPush() {
+        clearTimeout(historyDebounceTimer);
+        historyDebounceTimer = setTimeout(() => pushMacroHistory(), 350);
+    }
+
+    function restoreMacroHistory(index) {
+        if (index < 0 || index >= macroHistory.length) return;
+        const snap = macroHistory[index];
+        macroHistoryIndex = index;
+        framesList = snap.framesList.map(f => ({
+            id: f.id,
+            bgColor: f.bgColor,
+            objects: f.objects.map(o => ({ ...o }))
+        }));
+        currentFrameIndex = Math.min(snap.currentFrameIndex, framesList.length - 1);
+        objects = framesList[currentFrameIndex].objects;
+        canvasBackgroundColor = framesList[currentFrameIndex].bgColor;
+        const ratioChanged = useFixedRatio !== snap.useFixedRatio || targetWidth !== snap.targetWidth || targetHeight !== snap.targetHeight;
+        useFixedRatio = snap.useFixedRatio;
+        targetWidth = snap.targetWidth;
+        targetHeight = snap.targetHeight;
+        const validIds = snap.selectedObjectIds.filter(id => objects.some(o => o.id === id));
+        selectedObjectIds = validIds;
+        selectedObjectId = validIds[validIds.length - 1] || null;
+        if (ratioChanged) initializeCanvas();
+        updateTimelineUI();
+        updateUI();
+        updateHistoryButtons();
+    }
+
+    function undoMacro() {
+        if (macroHistoryIndex > 0) {
+            restoreMacroHistory(macroHistoryIndex - 1);
+            showMacroToast('Undo');
+        }
+    }
+
+    function redoMacro() {
+        if (macroHistoryIndex < macroHistory.length - 1) {
+            restoreMacroHistory(macroHistoryIndex + 1);
+            showMacroToast('Redo');
+        }
+    }
+
+    if (macroUndoBtn) macroUndoBtn.onclick = undoMacro;
+    if (macroRedoBtn) macroRedoBtn.onclick = redoMacro;
+
+    function setTimelineExpanded(expanded) {
+        timelineExpanded = expanded;
+        if (timelineTray) timelineTray.classList.toggle('hidden', !expanded);
+        if (timelineChevron) timelineChevron.style.transform = expanded ? 'rotate(180deg)' : '';
+        if (canvasContainer) {
+            canvasContainer.classList.toggle('pb-28', expanded);
+            canvasContainer.classList.toggle('pb-14', !expanded);
+        }
+        setTimeout(initializeCanvas, 50);
+    }
+
+    if (timelineToggleBtn) {
+        timelineToggleBtn.onclick = () => setTimelineExpanded(!timelineExpanded);
+    }
+
+    function switchMacroTab(tabName) {
+        activeMacroTab = tabName;
+        if (macroTabEdit) macroTabEdit.classList.toggle('hidden', tabName !== 'edit');
+        if (macroTabLayers) macroTabLayers.classList.toggle('hidden', tabName !== 'layers');
+        if (globalPanel) globalPanel.classList.toggle('hidden', tabName !== 'canvas');
+
+        macroTabButtons.forEach(btn => {
+            const isActive = btn.dataset.macroTab === tabName;
+            btn.classList.toggle('bg-white', isActive);
+            btn.classList.toggle('text-slate-900', isActive);
+            btn.classList.toggle('shadow-sm', isActive);
+            btn.classList.toggle('text-slate-500', !isActive);
+            btn.classList.toggle('hover:text-slate-800', !isActive);
+        });
+    }
+
+    macroTabButtons.forEach(btn => {
+        btn.addEventListener('click', () => switchMacroTab(btn.dataset.macroTab));
+    });
+
+    function syncBgControlsUI() {
+        const isTransparent = canvasBackgroundColor === 'transparent';
+        if (bgColorInput) bgColorInput.value = isTransparent ? '#0f172a' : canvasBackgroundColor;
+        if (transparentBgCheckbox) transparentBgCheckbox.checked = isTransparent;
+        if (bgColorHex) bgColorHex.textContent = isTransparent ? 'None' : canvasBackgroundColor;
+    }
 
     function updateTimelineUI() {
+        if (timelineFrameCount) timelineFrameCount.textContent = framesList.length;
         if (!timelineThumbnails) return;
         timelineThumbnails.innerHTML = '';
         framesList.forEach((frame, idx) => {
@@ -1101,8 +1462,8 @@
             wrapper.className = 'relative group';
             
             const btn = document.createElement('button');
-            btn.className = `flex-shrink-0 w-16 h-16 rounded-md border-2 overflow-hidden flex flex-col items-center justify-center transition-colors ${idx === currentFrameIndex ? 'border-blue-500 bg-gray-100' : 'border-gray-300 bg-white hover:border-gray-400'}`;
-            btn.innerHTML = `<span class="text-[10px] font-bold ${idx === currentFrameIndex ? 'text-blue-600' : 'text-gray-400'}">F${idx + 1}</span>`;
+            btn.className = `flex-shrink-0 w-14 h-14 rounded-lg border-2 overflow-hidden flex flex-col items-center justify-center transition-colors ${idx === currentFrameIndex ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 bg-white hover:border-slate-300'}`;
+            btn.innerHTML = `<span class="text-[11px] font-bold ${idx === currentFrameIndex ? 'text-indigo-600' : 'text-slate-400'}">F${idx + 1}</span>`;
             
             btn.onclick = () => {
                 framesList[currentFrameIndex].objects = objects;
@@ -1110,8 +1471,7 @@
                 currentFrameIndex = idx;
                 objects = framesList[currentFrameIndex].objects;
                 canvasBackgroundColor = framesList[currentFrameIndex].bgColor;
-                bgColorInput.value = canvasBackgroundColor === 'transparent' ? '#000000' : canvasBackgroundColor;
-                transparentBgCheckbox.checked = canvasBackgroundColor === 'transparent';
+                syncBgControlsUI();
                 setSelectedObject(null);
                 updateTimelineUI();
             };
@@ -1119,7 +1479,7 @@
             
             if (framesList.length > 1) {
                 const delBtn = document.createElement('button');
-                delBtn.className = 'absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px] opacity-0 group-hover:opacity-100 transition-opacity';
+                delBtn.className = 'absolute -top-1.5 -right-1.5 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px] opacity-0 group-hover:opacity-100 transition-opacity shadow-sm';
                 delBtn.innerHTML = '×';
                 delBtn.onclick = (e) => {
                     e.stopPropagation();
@@ -1127,10 +1487,10 @@
                     if (currentFrameIndex >= framesList.length) currentFrameIndex = framesList.length - 1;
                     objects = framesList[currentFrameIndex].objects;
                     canvasBackgroundColor = framesList[currentFrameIndex].bgColor;
-                    bgColorInput.value = canvasBackgroundColor === 'transparent' ? '#000000' : canvasBackgroundColor;
-                    transparentBgCheckbox.checked = canvasBackgroundColor === 'transparent';
+                    syncBgControlsUI();
                     setSelectedObject(null);
                     updateTimelineUI();
+                    pushMacroHistory();
                 };
                 wrapper.appendChild(delBtn);
             }
@@ -1138,7 +1498,7 @@
         });
     }
 
-    addFrameBtn.onclick = () => {
+    function addNewFrame() {
         framesList[currentFrameIndex].objects = objects;
         framesList[currentFrameIndex].bgColor = canvasBackgroundColor;
         
@@ -1151,7 +1511,12 @@
         canvasBackgroundColor = framesList[currentFrameIndex].bgColor;
         setSelectedObject(null);
         updateTimelineUI();
-    };
+        if (!timelineExpanded) setTimelineExpanded(true);
+        pushMacroHistory();
+    }
+
+    addFrameBtn.onclick = addNewFrame;
+    if (addFrameQuickBtn) addFrameQuickBtn.onclick = addNewFrame;
 
     setTimeout(updateTimelineUI, 100);
     // --- Core Functions ---
@@ -1186,6 +1551,7 @@
         }
 
         objects.forEach(obj => {
+            if (obj.visible === false) return;
             ctx.save();
             
             let animX = 0, animY = 0, animScale = 1, animRotation = 0, animHue = 0, animOpacity = 1;
@@ -1246,73 +1612,7 @@
                 const sWidth = imgToDraw.width * cropW, sHeight = imgToDraw.height * cropH;
                 ctx.drawImage(imgToDraw, sx, sy, sWidth, sHeight, -obj.width / 2, -obj.height / 2, obj.width, obj.height);
             } else if (obj.type === 'text') {
-                ctx.font = `${obj.fontSize}px "${obj.fontFamily}"`;
-                ctx.fillStyle = obj.color;
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                const visibleText = displayText.substring(0, typewriterCharCount);
-                const lines = visibleText.split('\n');
-                const lineHeight = obj.fontSize * 1.2;
-                
-                if (obj.curve && obj.curve !== 0) {
-                    const radius = 10000 / obj.curve;
-                    lines.forEach((line, lineIdx) => {
-                        const chars = line.split('');
-                        const totalWidth = ctx.measureText(line).width;
-                        let currentAngle = - (totalWidth / radius) / 2;
-                        
-                        chars.forEach((char, charIdx) => {
-                            const charWidth = ctx.measureText(char).width;
-                            const angleStep = charWidth / radius;
-                            ctx.save();
-                            const angle = currentAngle + angleStep / 2;
-                            ctx.rotate(angle);
-                            
-                            let waveY = 0;
-                            if (obj.animationType === 'wave') waveY = Math.sin(t + charIdx * 0.5) * 10;
-                            
-                            ctx.translate(0, -radius + (lineIdx * lineHeight) + waveY);
-                            
-                            if (obj.outlineWidth > 0) {
-                                ctx.strokeStyle = obj.outlineColor;
-                                ctx.lineWidth = obj.outlineWidth;
-                                ctx.strokeText(char, 0, 0);
-                            }
-                            ctx.fillText(char, 0, 0);
-                            ctx.restore();
-                            currentAngle += angleStep;
-                        });
-                    });
-                    obj.width = Math.min(Math.abs(radius * Math.sin(ctx.measureText(visibleText).width / radius)), canvas.width);
-                    obj.height = Math.max(lineHeight * lines.length, Math.abs(radius * (1 - Math.cos(ctx.measureText(visibleText).width / radius))));
-                } else {
-                    obj.height = lines.length * lineHeight;
-                    const charWaveEnabled = obj.animationType === 'wave' && lines.length === 1; // Simplified wave for multi-line
-                    
-                    if (charWaveEnabled) {
-                        const chars = visibleText.split('');
-                        let currentX = -ctx.measureText(visibleText).width / 2;
-                        chars.forEach((char, charIdx) => {
-                            const cw = ctx.measureText(char).width;
-                            const waveY = Math.sin(t + charIdx * 0.5) * 10;
-                            if (obj.outlineWidth > 0) {
-                                ctx.strokeStyle = obj.outlineColor;
-                                ctx.lineWidth = obj.outlineWidth;
-                                ctx.strokeText(char, currentX + cw/2, (lineHeight / 2) - (obj.height / 2) + waveY);
-                            }
-                            ctx.fillText(char, currentX + cw/2, (lineHeight / 2) - (obj.height / 2) + waveY);
-                            currentX += cw;
-                        });
-                    } else {
-                        if (obj.outlineWidth > 0) {
-                            ctx.strokeStyle = obj.outlineColor;
-                            ctx.lineWidth = obj.outlineWidth;
-                            lines.forEach((l, i) => ctx.strokeText(l, 0, (i * lineHeight) - (obj.height / 2) + (lineHeight / 2)));
-                        }
-                        lines.forEach((l, i) => ctx.fillText(l, 0, (i * lineHeight) - (obj.height / 2) + (lineHeight / 2)));
-                    }
-                    obj.width = Math.max(...lines.map(l => ctx.measureText(l).width)) || 10;
-                }
+                drawTextObject(ctx, obj, displayText, typewriterCharCount, t, true);
             } else if (obj.type === 'shape') {
                 ctx.fillStyle = obj.color;
                 if (obj.shapeType === 'rect') ctx.fillRect(-obj.width / 2, -obj.height / 2, obj.width, obj.height);
@@ -1321,9 +1621,181 @@
             
             ctx.filter = 'none';
             ctx.globalAlpha = 1.0;
-            if (obj.id === selectedObjectId) drawSelectionBox(obj);
+            if (selectedObjectIds.includes(obj.id)) {
+                drawSelectionBox(obj, obj.id === selectedObjectId, selectedObjectIds.length > 1);
+            }
             ctx.restore();
         });
+
+        drawMacroSnapGuides();
+    }
+
+    function drawMacroSnapGuides() {
+        if (activeSnapGuides.x === null && activeSnapGuides.y === null) return;
+        ctx.save();
+        ctx.strokeStyle = '#6366f1';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        if (activeSnapGuides.x !== null) {
+            ctx.beginPath();
+            ctx.moveTo(activeSnapGuides.x, 0);
+            ctx.lineTo(activeSnapGuides.x, canvas.height);
+            ctx.stroke();
+        }
+        if (activeSnapGuides.y !== null) {
+            ctx.beginPath();
+            ctx.moveTo(0, activeSnapGuides.y);
+            ctx.lineTo(canvas.width, activeSnapGuides.y);
+            ctx.stroke();
+        }
+        ctx.restore();
+    }
+
+    const textScratchCanvas = document.createElement('canvas');
+    const textScratchCtx = textScratchCanvas.getContext('2d');
+
+    function renderTextPass(renderCtx, obj, visibleText, lines, lineHeight, totalHeight, t, mode) {
+        const doStroke = (mode === 'stroke' || mode === 'both') && obj.outlineWidth > 0;
+        const doFill = (mode === 'fill' || mode === 'both');
+
+        if (doStroke) {
+            renderCtx.strokeStyle = obj.outlineColor;
+            renderCtx.lineWidth = obj.outlineWidth;
+            renderCtx.lineJoin = 'round';
+        }
+
+        if (obj.curve && obj.curve !== 0) {
+            const radius = 10000 / obj.curve;
+            lines.forEach((line, lineIdx) => {
+                const chars = line.split('');
+                const totalWidth = renderCtx.measureText(line).width;
+                let currentAngle = -(totalWidth / radius) / 2;
+
+                chars.forEach((char, charIdx) => {
+                    const charWidth = renderCtx.measureText(char).width;
+                    const angleStep = charWidth / radius;
+                    renderCtx.save();
+                    const angle = currentAngle + angleStep / 2;
+                    renderCtx.rotate(angle);
+
+                    let waveY = 0;
+                    if (obj.animationType === 'wave') waveY = Math.sin(t + charIdx * 0.5) * 10;
+
+                    renderCtx.translate(0, -radius + (lineIdx * lineHeight) + waveY);
+
+                    if (doStroke) renderCtx.strokeText(char, 0, 0);
+                    if (doFill) renderCtx.fillText(char, 0, 0);
+                    renderCtx.restore();
+                    currentAngle += angleStep;
+                });
+            });
+        } else {
+            const charWaveEnabled = obj.animationType === 'wave' && lines.length === 1;
+            if (charWaveEnabled) {
+                const chars = visibleText.split('');
+                let currentX = -renderCtx.measureText(visibleText).width / 2;
+                chars.forEach((char, charIdx) => {
+                    const cw = renderCtx.measureText(char).width;
+                    const waveY = Math.sin(t + charIdx * 0.5) * 10;
+                    const x = currentX + cw / 2;
+                    const y = (lineHeight / 2) - (totalHeight / 2) + waveY;
+                    if (doStroke) renderCtx.strokeText(char, x, y);
+                    if (doFill) renderCtx.fillText(char, x, y);
+                    currentX += cw;
+                });
+            } else {
+                if (doStroke) {
+                    lines.forEach((l, i) => renderCtx.strokeText(l, 0, (i * lineHeight) - (totalHeight / 2) + (lineHeight / 2)));
+                }
+                if (doFill) {
+                    lines.forEach((l, i) => renderCtx.fillText(l, 0, (i * lineHeight) - (totalHeight / 2) + (lineHeight / 2)));
+                }
+            }
+        }
+    }
+
+    function drawTextObject(targetCtx, obj, displayText, typewriterCharCount, t, updateDimensions) {
+        targetCtx.font = `${obj.fontSize}px "${obj.fontFamily}"`;
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+
+        const visibleText = displayText.substring(0, typewriterCharCount);
+        const lines = visibleText.split('\n');
+        const lineHeight = obj.fontSize * 1.2;
+        const totalHeight = lines.length * lineHeight;
+
+        if (updateDimensions) {
+            if (obj.curve && obj.curve !== 0) {
+                const radius = 10000 / obj.curve;
+                obj.width = Math.min(Math.abs(radius * Math.sin(targetCtx.measureText(visibleText).width / radius)), canvas.width);
+                obj.height = Math.max(totalHeight, Math.abs(radius * (1 - Math.cos(targetCtx.measureText(visibleText).width / radius))));
+            } else {
+                obj.height = totalHeight;
+                obj.width = Math.max(...lines.map(l => targetCtx.measureText(l).width)) || 10;
+            }
+        }
+
+        const fillOpacity = obj.fillOpacity !== undefined ? obj.fillOpacity : 100;
+        const fillAlpha = Math.max(0, Math.min(1, fillOpacity / 100));
+        const hasOutline = obj.outlineWidth > 0;
+
+        if (fillAlpha >= 1) {
+            targetCtx.fillStyle = obj.color;
+            renderTextPass(targetCtx, obj, visibleText, lines, lineHeight, totalHeight, t, 'both');
+        } else if (!hasOutline) {
+            if (fillAlpha > 0) {
+                targetCtx.save();
+                targetCtx.globalAlpha *= fillAlpha;
+                targetCtx.fillStyle = obj.color;
+                renderTextPass(targetCtx, obj, visibleText, lines, lineHeight, totalHeight, t, 'fill');
+                targetCtx.restore();
+            }
+        } else {
+            const cw = targetCtx.canvas.width;
+            const ch = targetCtx.canvas.height;
+            if (cw === 0 || ch === 0) return;
+
+            if (textScratchCanvas.width !== cw || textScratchCanvas.height !== ch) {
+                textScratchCanvas.width = cw;
+                textScratchCanvas.height = ch;
+            }
+
+            const transform = targetCtx.getTransform();
+
+            textScratchCtx.save();
+            textScratchCtx.setTransform(1, 0, 0, 1, 0, 0);
+            textScratchCtx.clearRect(0, 0, cw, ch);
+            textScratchCtx.setTransform(transform);
+            textScratchCtx.font = targetCtx.font;
+            textScratchCtx.textAlign = 'center';
+            textScratchCtx.textBaseline = 'middle';
+
+            // 1. Draw full-opacity outline
+            textScratchCtx.globalCompositeOperation = 'source-over';
+            textScratchCtx.globalAlpha = 1;
+            renderTextPass(textScratchCtx, obj, visibleText, lines, lineHeight, totalHeight, t, 'stroke');
+
+            // 2. Knock out the inner glyph area so stroke doesn't bleed inside
+            textScratchCtx.globalCompositeOperation = 'destination-out';
+            textScratchCtx.globalAlpha = 1;
+            textScratchCtx.fillStyle = '#000000';
+            renderTextPass(textScratchCtx, obj, visibleText, lines, lineHeight, totalHeight, t, 'fill');
+
+            // 3. Draw inner fill at configured fillOpacity
+            if (fillAlpha > 0) {
+                textScratchCtx.globalCompositeOperation = 'source-over';
+                textScratchCtx.globalAlpha = fillAlpha;
+                textScratchCtx.fillStyle = obj.color;
+                renderTextPass(textScratchCtx, obj, visibleText, lines, lineHeight, totalHeight, t, 'fill');
+            }
+
+            textScratchCtx.restore();
+
+            targetCtx.save();
+            targetCtx.setTransform(1, 0, 0, 1, 0, 0);
+            targetCtx.drawImage(textScratchCanvas, 0, 0);
+            targetCtx.restore();
+        }
     }
 
     function getFilterString(name, strength = 100) {
@@ -1337,51 +1809,121 @@
         }
     }
 
-    function drawSelectionBox(obj) {
+    function drawSelectionBox(obj, isPrimary = true, isMulti = false) {
         const w = obj.width, h = obj.height;
-        ctx.strokeStyle = '#3b82f6';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([5, 5]);
+        const isLocked = !!obj.locked;
+        ctx.strokeStyle = isLocked ? '#f59e0b' : (isPrimary ? '#4f46e5' : '#818cf8');
+        ctx.lineWidth = isPrimary ? 2 : 1.5;
+        ctx.setLineDash([5, 4]);
         ctx.strokeRect(-w/2, -h/2, w, h);
         ctx.setLineDash([]);
-        ctx.fillStyle = '#3b82f6';
-        ctx.fillRect(w/2 - 5, h/2 - 5, 10, 10); // Resize handle
-        ctx.beginPath(); ctx.arc(0, -h/2 - 15, 6, 0, Math.PI * 2); ctx.fill(); // Rotate handle
+        if (isPrimary && !isMulti && !isLocked) {
+            ctx.fillStyle = '#4f46e5';
+            ctx.fillRect(w/2 - 5, h/2 - 5, 10, 10); // Resize handle
+            ctx.beginPath(); ctx.arc(0, -h/2 - 15, 6, 0, Math.PI * 2); ctx.fill(); // Rotate handle
+        }
     }
 
     // --- UI Update Functions ---
+    function syncEffectBadges(obj) {
+        const filter = obj.filter || 'none';
+        const anim = obj.animationType || 'none';
+        const hasCycling = obj.type === 'text' && (obj.text || '').includes('|');
+        if (filterActiveBadge) {
+            filterActiveBadge.textContent = filter === 'bw' ? 'B&W' : filter;
+            filterActiveBadge.classList.toggle('hidden', filter === 'none');
+        }
+        if (filterStrengthWrap) {
+            filterStrengthWrap.classList.toggle('opacity-40', filter === 'none');
+            filterStrengthWrap.classList.toggle('pointer-events-none', filter === 'none');
+        }
+        if (animActiveBadge) {
+            animActiveBadge.textContent = anim;
+            animActiveBadge.classList.toggle('hidden', anim === 'none');
+        }
+        if (animationSpeedWrap) {
+            const disableSpeed = anim === 'none' && !hasCycling;
+            animationSpeedWrap.classList.toggle('opacity-40', disableSpeed);
+            animationSpeedWrap.classList.toggle('pointer-events-none', disableSpeed);
+        }
+    }
+
+    function updateLockSelectedButton(selected) {
+        if (!lockSelectedBtn) return;
+        const allLocked = selected.length > 0 && selected.every(o => !!o.locked);
+        lockSelectedBtn.title = allLocked ? 'Unlock layer' : 'Lock layer (prevents dragging on canvas)';
+        lockSelectedBtn.classList.toggle('text-amber-600', allLocked);
+        lockSelectedBtn.classList.toggle('bg-amber-50', allLocked);
+        lockSelectedBtn.classList.toggle('text-slate-400', !allLocked);
+        lockSelectedBtn.innerHTML = allLocked
+            ? '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
+            : '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';
+    }
+
     function updateUI() {
-        const obj = objects.find(o => o.id === selectedObjectId);
+        const selected = getSelectedObjects();
+        const obj = objects.find(o => o.id === selectedObjectId) || selected[selected.length - 1] || null;
         if (obj) {
             selectionPanel.classList.remove('hidden');
-            globalPanel.classList.add('hidden');
+            if (editEmptyState) editEmptyState.classList.add('hidden');
+
+            const isMulti = selected.length > 1;
+            if (multiSelectBanner) multiSelectBanner.classList.toggle('hidden', !isMulti);
+            if (multiSelectCount) multiSelectCount.textContent = selected.length;
+            updateLockSelectedButton(selected);
+
             textControls.classList.toggle('hidden', obj.type !== 'text');
             imageControls.classList.toggle('hidden', obj.type !== 'image');
             shapeControls.classList.toggle('hidden', obj.type !== 'shape');
-            selectionTitle.textContent = `${obj.type} Properties`;
+            selectionTitle.textContent = isMulti ? `${selected.length} Selected` : obj.type;
+            if (alignBaselineBtn) alignBaselineBtn.disabled = selected.length < 2;
 
-            // Sync inputs
+            // Sync shared inputs & live readouts
             filterSelect.value = obj.filter || 'none';
-            filterStrengthInput.value = obj.filterStrength || 100;
+            const fStrength = obj.filterStrength !== undefined ? obj.filterStrength : 100;
+            filterStrengthInput.value = fStrength;
+            if (filterStrengthVal) filterStrengthVal.textContent = `${Math.round(fStrength)}%`;
+
             animationTypeSelect.value = obj.animationType || 'none';
-            animationSpeedInput.value = obj.animationSpeed || 50;
-            layerOpacityInput.value = obj.opacity !== undefined ? obj.opacity : 100;
+            const aSpeed = obj.animationSpeed !== undefined ? obj.animationSpeed : 50;
+            animationSpeedInput.value = aSpeed;
+            if (animationSpeedVal) animationSpeedVal.textContent = `${Math.round(aSpeed)}`;
+
+            const layerOp = obj.opacity !== undefined ? obj.opacity : 100;
+            layerOpacityInput.value = layerOp;
+            if (layerOpacityVal) layerOpacityVal.textContent = `${Math.round(layerOp)}%`;
+
+            syncEffectBadges(obj);
 
             if (obj.type === 'text') {
                 textInput.value = obj.text;
+                updateSplitButtons(obj);
                 fontSizeInputNum.value = Math.round(obj.fontSize);
                 rotationInputNum.value = Math.round(obj.rotation);
-                textCurveInput.value = obj.curve || 0;
+                const curve = obj.curve || 0;
+                textCurveInput.value = curve;
+                if (textCurveVal) textCurveVal.textContent = `${Math.round(curve)}`;
                 colorPicker.value = obj.color;
+                const fillOp = obj.fillOpacity !== undefined ? obj.fillOpacity : 100;
+                fillOpacityInput.value = fillOp;
+                if (fillOpacityVal) fillOpacityVal.textContent = `${Math.round(fillOp)}%`;
                 fontStyleSelect.value = obj.fontFamily;
                 outlineColorPicker.value = obj.outlineColor;
-                outlineWidthInput.value = obj.outlineWidth;
+                const oWidth = obj.outlineWidth || 0;
+                outlineWidthInput.value = oWidth;
+                if (outlineWidthVal) outlineWidthVal.textContent = `${Math.round(oWidth)}px`;
             } else if (obj.type === 'image') {
-                imageSizeInput.value = obj.scale * 100;
+                const pct = Math.round(obj.scale * 100);
+                imageSizeInput.value = pct;
+                if (imageSizeVal) imageSizeVal.textContent = `${pct}%`;
                 cropPanXInput.value = obj.cropPanX;
+                if (cropPanXVal) cropPanXVal.textContent = `${Math.round(obj.cropPanX)}`;
                 cropPanYInput.value = obj.cropPanY;
+                if (cropPanYVal) cropPanYVal.textContent = `${Math.round(obj.cropPanY)}`;
                 cropWidthInput.value = obj.cropWidth;
+                if (cropWidthVal) cropWidthVal.textContent = `${Math.round(obj.cropWidth)}%`;
                 cropHeightInput.value = obj.cropHeight;
+                if (cropHeightVal) cropHeightVal.textContent = `${Math.round(obj.cropHeight)}%`;
             } else if (obj.type === 'shape') {
                 shapeTypeSelect.value = obj.shapeType;
                 shapeWidthInput.value = Math.round(obj.width);
@@ -1405,34 +1947,109 @@
 
         } else {
             selectionPanel.classList.add('hidden');
-            globalPanel.classList.remove('hidden');
+            if (editEmptyState) editEmptyState.classList.remove('hidden');
         }
+        syncBgControlsUI();
         updateLayerList();
     }
 
+    function getLayerTypeIcon(type) {
+        if (type === 'text') {
+            return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>';
+        }
+        if (type === 'shape') {
+            return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>';
+        }
+        return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>';
+    }
+
     function updateLayerList() {
+        if (layerCountBadge) layerCountBadge.textContent = objects.length;
         layerList.innerHTML = '';
-        [...objects].reverse().forEach(obj => {
-            const div = document.createElement('div');
-            div.className = `flex items-center justify-between p-2 rounded-md cursor-pointer text-xs ${obj.id === selectedObjectId ? 'bg-blue-50 border border-blue-200' : 'hover:bg-gray-100'}`;
-            div.innerHTML = `
-                <div class="flex items-center space-x-2 truncate pr-2">
-                    <span class="font-bold text-gray-400 uppercase w-6 text-[8px]">${obj.type.substring(0, 3)}</span>
-                    <span class="truncate">${obj.text || obj.shapeType || 'Image'}</span>
-                </div>
-                <div class="flex space-x-1 flex-shrink-0">
-                    <button class="layer-up p-1 hover:text-blue-600"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></button>
-                    <button class="layer-down p-1 hover:text-blue-600"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+
+        if (objects.length === 0) {
+            layerList.innerHTML = `
+                <div class="py-10 px-4 text-center rounded-xl border border-dashed border-slate-200 bg-slate-50/50 space-y-1.5">
+                    <p class="text-xs font-semibold text-slate-500">No layers yet</p>
+                    <p class="text-[11px] text-slate-400">Add Media, Text, or a Shape from the toolbar above.</p>
                 </div>
             `;
+            return;
+        }
+
+        [...objects].reverse().forEach(obj => {
+            const isSelected = selectedObjectIds.includes(obj.id);
+            const isHidden = obj.visible === false;
+            const isLocked = !!obj.locked;
+            const div = document.createElement('div');
+            div.className = `group flex items-center justify-between px-2 py-1.5 rounded-lg cursor-pointer text-xs border transition-all ${isSelected ? 'bg-indigo-50/80 border-indigo-200 text-indigo-900' : 'bg-white border-slate-200/70 text-slate-700 hover:border-slate-300 hover:bg-slate-50'} ${isHidden ? 'opacity-50' : ''}`;
+
+            const left = document.createElement('div');
+            left.className = 'flex items-center gap-2 min-w-0 pr-1';
+
+            const iconBox = document.createElement('span');
+            iconBox.className = `w-6 h-6 rounded-md flex items-center justify-center flex-shrink-0 ${isSelected ? 'bg-indigo-100 text-indigo-600' : 'bg-slate-100 text-slate-500'}`;
+            iconBox.innerHTML = getLayerTypeIcon(obj.type);
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = `truncate font-medium ${isHidden ? 'line-through' : ''}`;
+            nameSpan.textContent = obj.text || (obj.shapeType ? (obj.shapeType === 'rect' ? 'Rectangle' : 'Circle') : 'Image');
+
+            left.appendChild(iconBox);
+            left.appendChild(nameSpan);
+
+            const eyeSvg = isHidden
+                ? '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+                : '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+            const lockSvg = isLocked
+                ? '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
+                : '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';
+
+            const actions = document.createElement('div');
+            actions.className = 'flex items-center gap-0.5 flex-shrink-0';
+            actions.innerHTML = `
+                <button type="button" title="${isHidden ? 'Show layer' : 'Hide layer'}" class="layer-vis p-1 rounded transition-colors ${isHidden ? 'text-slate-600' : 'text-slate-300 opacity-0 group-hover:opacity-100 hover:text-slate-700'} hover:bg-white">${eyeSvg}</button>
+                <button type="button" title="${isLocked ? 'Unlock layer' : 'Lock layer'}" class="layer-lock p-1 rounded transition-colors ${isLocked ? 'text-amber-500' : 'text-slate-300 opacity-0 group-hover:opacity-100 hover:text-amber-600'} hover:bg-white">${lockSvg}</button>
+                <button type="button" title="Move forward" class="layer-up p-1 rounded text-slate-400 hover:text-indigo-600 hover:bg-white"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></button>
+                <button type="button" title="Move backward" class="layer-down p-1 rounded text-slate-400 hover:text-indigo-600 hover:bg-white"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <button type="button" title="Delete layer" class="layer-del p-1 rounded text-slate-300 hover:text-red-500 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-opacity"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+            `;
+
+            div.appendChild(left);
+            div.appendChild(actions);
+
             div.onclick = (e) => {
                 const btn = e.target.closest('button');
                 if (btn) {
+                    if (btn.classList.contains('layer-vis')) {
+                        obj.visible = obj.visible === false ? true : false;
+                        updateUI();
+                        pushMacroHistory();
+                        return;
+                    }
+                    if (btn.classList.contains('layer-lock')) {
+                        obj.locked = !obj.locked;
+                        updateUI();
+                        pushMacroHistory();
+                        return;
+                    }
+                    if (btn.classList.contains('layer-del')) {
+                        objects = objects.filter(o => o.id !== obj.id);
+                        framesList[currentFrameIndex].objects = objects;
+                        const nextIds = selectedObjectIds.filter(id => id !== obj.id);
+                        setSelectedObjects(nextIds, false);
+                        pushMacroHistory();
+                        return;
+                    }
                     const direction = btn.classList.contains('layer-up') ? 'up' : 'down';
                     moveLayer(obj.id, direction);
                     return;
                 }
-                setSelectedObject(obj.id);
+                if (e.shiftKey || e.ctrlKey || e.metaKey) {
+                    toggleObjectSelection(obj.id, false);
+                } else {
+                    setSelectedObject(obj.id, true);
+                }
             };
             layerList.appendChild(div);
         });
@@ -1442,26 +2059,58 @@
         const idx = objects.findIndex(o => o.id === id);
         if (direction === 'up' && idx < objects.length - 1) {
             [objects[idx], objects[idx+1]] = [objects[idx+1], objects[idx]];
+            updateUI();
+            pushMacroHistory();
         } else if (direction === 'down' && idx > 0) {
             [objects[idx], objects[idx-1]] = [objects[idx-1], objects[idx]];
+            updateUI();
+            pushMacroHistory();
+        }
+    }
+
+    function setSelectedObjects(ids, autoSwitch = true) {
+        const valid = [];
+        ids.forEach(id => {
+            if (id !== null && id !== undefined && objects.some(o => o.id === id) && !valid.includes(id)) {
+                valid.push(id);
+            }
+        });
+        selectedObjectIds = valid;
+        selectedObjectId = valid.length > 0 ? valid[valid.length - 1] : null;
+        if (autoSwitch) {
+            if (selectedObjectId !== null) switchMacroTab('edit');
+            else if (activeMacroTab === 'edit') switchMacroTab('canvas');
         }
         updateUI();
     }
 
-    function setSelectedObject(id) {
-        selectedObjectId = id;
-        updateUI();
+    function setSelectedObject(id, autoSwitch = true) {
+        setSelectedObjects(id === null || id === undefined ? [] : [id], autoSwitch);
+    }
+
+    function toggleObjectSelection(id, autoSwitch = true) {
+        if (selectedObjectIds.includes(id)) {
+            setSelectedObjects(selectedObjectIds.filter(x => x !== id), autoSwitch);
+        } else {
+            setSelectedObjects([...selectedObjectIds, id], autoSwitch);
+        }
+    }
+
+    if (clearMultiSelectBtn) {
+        clearMultiSelectBtn.onclick = () => {
+            if (selectedObjectId !== null) setSelectedObject(selectedObjectId, false);
+        };
     }
 
     // --- Action Handlers ---
     addTextBtn.onclick = () => {
-        const obj = { id: Date.now(), type: 'text', text: 'New Text', x: canvas.width/2, y: canvas.height/2, fontSize: 40, fontFamily: 'Arial', color: '#000000', rotation: 0, curve: 0, width: 100, height: 40, outlineColor: '#ffffff', outlineWidth: 0, filter: 'none', filterStrength: 100, animationType: 'none', animationSpeed: 50 };
-        objects.push(obj); setSelectedObject(obj.id);
+        const obj = { id: Date.now(), type: 'text', text: 'New Text', x: canvas.width/2, y: canvas.height/2, fontSize: 40, fontFamily: 'Arial', color: '#000000', fillOpacity: 100, rotation: 0, curve: 0, width: 100, height: 40, outlineColor: '#ffffff', outlineWidth: 0, filter: 'none', filterStrength: 100, animationType: 'none', animationSpeed: 50, visible: true, locked: false };
+        objects.push(obj); setSelectedObject(obj.id); pushMacroHistory();
     };
 
     addShapeBtn.onclick = () => {
-        const obj = { id: Date.now(), type: 'shape', shapeType: 'rect', x: canvas.width/2, y: canvas.height/2, width: 100, height: 100, color: '#3b82f6', opacity: 100, rotation: 0, filter: 'none', filterStrength: 100, animationType: 'none', animationSpeed: 50 };
-        objects.push(obj); setSelectedObject(obj.id);
+        const obj = { id: Date.now(), type: 'shape', shapeType: 'rect', x: canvas.width/2, y: canvas.height/2, width: 100, height: 100, color: '#3b82f6', opacity: 100, rotation: 0, filter: 'none', filterStrength: 100, animationType: 'none', animationSpeed: 50, visible: true, locked: false };
+        objects.push(obj); setSelectedObject(obj.id); pushMacroHistory();
     };
 
     const processMediaFiles = (files) => {
@@ -1478,7 +2127,7 @@
                     const scale = Math.min(200 / img.width, 200 / img.height, 1);
                     const obj = { id: Date.now() + Math.random(), type: 'image', img: img, x: canvas.width/2, y: canvas.height/2, width: img.width * scale, height: img.height * scale, rotation: 0, scale, filter: 'none', filterStrength: 100, cropPanX: 0, cropPanY: 0, cropWidth: 100, cropHeight: 100, animationType: 'none', animationSpeed: 50 };
                     if (file.type === 'image/gif') handleGifUpload(file, obj);
-                    else { objects.push(obj); setSelectedObject(obj.id); }
+                    else { objects.push(obj); setSelectedObject(obj.id); pushMacroHistory(); }
                 };
                 img.src = ev.target.result;
             };
@@ -1570,6 +2219,7 @@
         };
         objects.push(obj);
         setSelectedObject(obj.id);
+        pushMacroHistory();
         URL.revokeObjectURL(video.src);
     }
 
@@ -1587,20 +2237,238 @@
                 c.getContext('2d').putImageData(iData, 0, 0);
                 return { canvas: c, delay: f.delay };
             });
-            objects.push(obj); setSelectedObject(obj.id);
-        } catch(err) { console.error(err); objects.push(obj); setSelectedObject(obj.id); }
+            objects.push(obj); setSelectedObject(obj.id); pushMacroHistory();
+        } catch(err) { console.error(err); objects.push(obj); setSelectedObject(obj.id); pushMacroHistory(); }
     }
 
-    deleteSelectedBtn.onclick = () => {
-        if (!selectedObjectId) return;
-        objects = objects.filter(o => o.id !== selectedObjectId);
+    function countSplitTargets(text, mode) {
+        if (!text) return 0;
+        if (mode === 'words') {
+            return (text.match(/\S+/g) || []).length;
+        }
+        return Array.from(text).filter(ch => !/\s/.test(ch)).length;
+    }
+
+    function updateSplitButtons(obj) {
+        if (!splitWordsBtn || !splitLettersBtn) return;
+        const text = (obj && obj.type === 'text') ? (obj.text || '') : '';
+        splitWordsBtn.disabled = countSplitTargets(text, 'words') < 2;
+        splitLettersBtn.disabled = countSplitTargets(text, 'letters') < 2;
+    }
+
+    function splitSelectedText(mode) {
+        const origIdx = objects.findIndex(o => o.id === selectedObjectId);
+        if (origIdx === -1) return;
+        const obj = objects[origIdx];
+        if (obj.type !== 'text' || !obj.text) return;
+
+        ctx.save();
+        ctx.font = `${obj.fontSize}px "${obj.fontFamily}"`;
+
+        const lines = obj.text.split('\n');
+        const lineHeight = obj.fontSize * 1.2;
+        const totalHeight = lines.length * lineHeight;
+        const rotRad = (obj.rotation || 0) * Math.PI / 180;
+        const cos = Math.cos(rotRad);
+        const sin = Math.sin(rotRad);
+        const hasCurve = obj.curve && obj.curve !== 0;
+        const radius = hasCurve ? 10000 / obj.curve : 0;
+
+        const pieces = [];
+        const baseId = Date.now() * 1000;
+        let idCounter = 0;
+
+        const addPiece = (pieceText, localX, localY, extraRotDeg, measuredWidth) => {
+            const worldX = obj.x + localX * cos - localY * sin;
+            const worldY = obj.y + localX * sin + localY * cos;
+            pieces.push({
+                ...obj,
+                id: baseId + (idCounter++),
+                text: pieceText,
+                x: worldX,
+                y: worldY,
+                rotation: (obj.rotation || 0) + extraRotDeg,
+                curve: 0,
+                width: Math.max(measuredWidth, 10),
+                height: lineHeight
+            });
+        };
+
+        lines.forEach((line, lineIdx) => {
+            if (!line) return;
+            const lineWidth = ctx.measureText(line).width;
+
+            if (hasCurve) {
+                const chars = Array.from(line);
+                const startAngle = -(lineWidth / radius) / 2;
+                const rOffset = -radius + (lineIdx * lineHeight);
+
+                if (mode === 'letters') {
+                    let currentAngle = startAngle;
+                    chars.forEach(ch => {
+                        const charWidth = ctx.measureText(ch).width;
+                        const angleStep = charWidth / radius;
+                        const angle = currentAngle + angleStep / 2;
+                        if (!/\s/.test(ch)) {
+                            const localX = -rOffset * Math.sin(angle);
+                            const localY = rOffset * Math.cos(angle);
+                            addPiece(ch, localX, localY, angle * 180 / Math.PI, charWidth);
+                        }
+                        currentAngle += angleStep;
+                    });
+                } else {
+                    let currentAngle = startAngle;
+                    let wordChars = '';
+                    let wordStartAngle = currentAngle;
+                    const flushWord = () => {
+                        if (!wordChars) return;
+                        const midAngle = (wordStartAngle + currentAngle) / 2;
+                        const localX = -rOffset * Math.sin(midAngle);
+                        const localY = rOffset * Math.cos(midAngle);
+                        addPiece(wordChars, localX, localY, midAngle * 180 / Math.PI, ctx.measureText(wordChars).width);
+                        wordChars = '';
+                    };
+                    chars.forEach(ch => {
+                        const charWidth = ctx.measureText(ch).width;
+                        const angleStep = charWidth / radius;
+                        if (/\s/.test(ch)) {
+                            flushWord();
+                        } else {
+                            if (!wordChars) wordStartAngle = currentAngle;
+                            wordChars += ch;
+                        }
+                        currentAngle += angleStep;
+                    });
+                    flushWord();
+                }
+            } else {
+                const localY = (lineIdx * lineHeight) - (totalHeight / 2) + (lineHeight / 2);
+
+                if (mode === 'letters') {
+                    const chars = Array.from(line);
+                    let prefix = '';
+                    chars.forEach(ch => {
+                        const startW = ctx.measureText(prefix).width;
+                        const endW = ctx.measureText(prefix + ch).width;
+                        if (!/\s/.test(ch)) {
+                            const localX = -lineWidth / 2 + (startW + endW) / 2;
+                            addPiece(ch, localX, localY, 0, Math.max(endW - startW, ctx.measureText(ch).width));
+                        }
+                        prefix += ch;
+                    });
+                } else {
+                    const regex = /\S+/g;
+                    let match;
+                    while ((match = regex.exec(line)) !== null) {
+                        const word = match[0];
+                        const startW = ctx.measureText(line.slice(0, match.index)).width;
+                        const endW = ctx.measureText(line.slice(0, match.index + word.length)).width;
+                        const localX = -lineWidth / 2 + (startW + endW) / 2;
+                        addPiece(word, localX, localY, 0, endW - startW);
+                    }
+                }
+            }
+        });
+
+        ctx.restore();
+
+        if (pieces.length < 2) return;
+
+        objects.splice(origIdx, 1, ...pieces);
         framesList[currentFrameIndex].objects = objects;
-        setSelectedObject(null);
+        setSelectedObject(pieces[0].id);
+        pushMacroHistory();
+        showMacroToast(`Cut into ${pieces.length} ${mode === 'words' ? 'words' : 'letters'}`);
+    }
+
+    if (splitWordsBtn) splitWordsBtn.onclick = () => splitSelectedText('words');
+    if (splitLettersBtn) splitLettersBtn.onclick = () => splitSelectedText('letters');
+
+    if (lockSelectedBtn) lockSelectedBtn.onclick = () => {
+        const selected = getSelectedObjects();
+        if (selected.length === 0) return;
+        const nextLock = !selected.every(o => !!o.locked);
+        selected.forEach(o => { o.locked = nextLock; });
+        updateUI();
+        pushMacroHistory();
+        showMacroToast(nextLock ? 'Layer locked' : 'Layer unlocked');
+    };
+
+    function duplicateSelectedLayers() {
+        const selected = getSelectedObjects();
+        if (selected.length === 0) return;
+        const baseId = Date.now() * 1000;
+        const copies = selected.map((o, i) => ({ ...o, id: baseId + i, x: o.x + 18, y: o.y + 18, locked: false }));
+        objects.push(...copies);
+        setSelectedObjects(copies.map(c => c.id));
+        pushMacroHistory();
+    }
+
+    function deleteSelectedLayers() {
+        const deletable = getSelectedObjects().filter(o => !o.locked);
+        if (deletable.length === 0) {
+            if (getSelectedObjects().length > 0) showMacroToast('Unlock layer before deleting');
+            return;
+        }
+        const delIds = new Set(deletable.map(o => o.id));
+        objects = objects.filter(o => !delIds.has(o.id));
+        framesList[currentFrameIndex].objects = objects;
+        setSelectedObjects(selectedObjectIds.filter(id => !delIds.has(id)));
+        pushMacroHistory();
+    }
+
+    if (duplicateSelectedBtn) duplicateSelectedBtn.onclick = duplicateSelectedLayers;
+    deleteSelectedBtn.onclick = deleteSelectedLayers;
+
+    if (alignCenterHBtn) alignCenterHBtn.onclick = () => {
+        const selected = getSelectedObjects().filter(o => !o.locked);
+        if (selected.length === 0) return;
+        if (selected.length === 1) {
+            selected[0].x = canvas.width / 2;
+        } else {
+            const minX = Math.min(...selected.map(o => o.x - o.width / 2));
+            const maxX = Math.max(...selected.map(o => o.x + o.width / 2));
+            const shift = (canvas.width / 2) - (minX + maxX) / 2;
+            selected.forEach(o => { o.x += shift; });
+        }
+        updateUI();
+        pushMacroHistory();
+    };
+
+    if (alignCenterVBtn) alignCenterVBtn.onclick = () => {
+        const selected = getSelectedObjects().filter(o => !o.locked);
+        if (selected.length === 0) return;
+        if (selected.length === 1) {
+            selected[0].y = canvas.height / 2;
+        } else {
+            const minY = Math.min(...selected.map(o => o.y - o.height / 2));
+            const maxY = Math.max(...selected.map(o => o.y + o.height / 2));
+            const shift = (canvas.height / 2) - (minY + maxY) / 2;
+            selected.forEach(o => { o.y += shift; });
+        }
+        updateUI();
+        pushMacroHistory();
+    };
+
+    if (alignBaselineBtn) alignBaselineBtn.onclick = () => {
+        const selected = getSelectedObjects().filter(o => !o.locked);
+        if (selected.length < 2) return;
+        const avgY = selected.reduce((s, o) => s + o.y, 0) / selected.length;
+        const sorted = [...selected].sort((a, b) => a.x - b.x);
+        const left = sorted[0].x;
+        const right = sorted[sorted.length - 1].x;
+        const step = sorted.length > 1 ? (right - left) / (sorted.length - 1) : 0;
+        sorted.forEach((o, i) => {
+            o.y = avgY;
+            if (sorted.length > 2) o.x = left + step * i;
+        });
+        updateUI();
+        pushMacroHistory();
     };
 
     if (imgFitBtn) imgFitBtn.onclick = () => {
         const o = objects.find(obj => obj.id === selectedObjectId);
-        if (!o || o.type !== 'image') return;
+        if (!o || o.type !== 'image' || o.locked) return;
         const scaleX = canvas.width / o.img.width;
         const scaleY = canvas.height / o.img.height;
         o.scale = Math.min(scaleX, scaleY);
@@ -1610,44 +2478,65 @@
         o.y = canvas.height / 2;
         o.rotation = 0;
         updateUI();
+        pushMacroHistory();
     };
 
     if (imgFillBtn) imgFillBtn.onclick = () => {
         const o = objects.find(obj => obj.id === selectedObjectId);
-        if (!o || o.type !== 'image') return;
+        if (!o || o.type !== 'image' || o.locked) return;
         o.width = canvas.width;
         o.height = canvas.height;
         o.scale = canvas.width / o.img.width;
         o.x = canvas.width / 2;
         o.y = canvas.height / 2;
         o.rotation = 0;
+        updateUI();
+        pushMacroHistory();
     };
 
     matchSizeBtn.onclick = () => {
-        const o = objects.find(obj => obj.id === selectedObjectId);
+        const selected = getSelectedObjects().filter(o => !o.locked);
         const target = objects.find(obj => obj.id === parseFloat(matchTargetSelect.value));
-        if (o && target) {
-            o.width = target.width;
-            o.height = target.height;
-            if (o.type === 'image') o.scale = o.width / o.img.width;
+        if (selected.length && target) {
+            selected.forEach(o => {
+                o.width = target.width;
+                o.height = target.height;
+                if (o.type === 'image') o.scale = o.width / o.img.width;
+            });
             updateUI();
+            pushMacroHistory();
         }
     };
 
     matchPosBtn.onclick = () => {
-        const o = objects.find(obj => obj.id === selectedObjectId);
+        const selected = getSelectedObjects().filter(o => !o.locked);
         const target = objects.find(obj => obj.id === parseFloat(matchTargetSelect.value));
-        if (o && target) {
-            o.x = target.x;
-            o.y = target.y;
-            o.rotation = target.rotation;
+        if (selected.length && target) {
+            selected.forEach(o => {
+                o.x = target.x;
+                o.y = target.y;
+                o.rotation = target.rotation;
+            });
             updateUI();
+            pushMacroHistory();
         }
     };
 
     matchBothBtn.onclick = () => {
-        matchSizeBtn.onclick();
-        matchPosBtn.onclick();
+        const selected = getSelectedObjects().filter(o => !o.locked);
+        const target = objects.find(obj => obj.id === parseFloat(matchTargetSelect.value));
+        if (selected.length && target) {
+            selected.forEach(o => {
+                o.width = target.width;
+                o.height = target.height;
+                if (o.type === 'image') o.scale = o.width / o.img.width;
+                o.x = target.x;
+                o.y = target.y;
+                o.rotation = target.rotation;
+            });
+            updateUI();
+            pushMacroHistory();
+        }
     };
 
     applyTemplateBtn.onclick = () => {
@@ -1674,8 +2563,8 @@
         initializeCanvas(); // Resize canvas to template
         
         if (val === 'meme-classic') {
-            objects.push({ id: Date.now(), type: 'text', text: 'TOP TEXT', x: canvas.width/2, y: canvas.height * 0.15, fontSize: canvas.height * 0.1, fontFamily: 'Anton', color: '#ffffff', rotation: 0, curve: 0, width: canvas.width * 0.8, height: canvas.height * 0.1, outlineColor: '#000000', outlineWidth: 5, filter: 'none', filterStrength: 100, animationType: 'none', animationSpeed: 50 });
-            objects.push({ id: Date.now()+1, type: 'text', text: 'BOTTOM TEXT', x: canvas.width/2, y: canvas.height * 0.85, fontSize: canvas.height * 0.1, fontFamily: 'Anton', color: '#ffffff', rotation: 0, curve: 0, width: canvas.width * 0.8, height: canvas.height * 0.1, outlineColor: '#000000', outlineWidth: 5, filter: 'none', filterStrength: 100, animationType: 'none', animationSpeed: 50 });
+            objects.push({ id: Date.now(), type: 'text', text: 'TOP TEXT', x: canvas.width/2, y: canvas.height * 0.15, fontSize: canvas.height * 0.1, fontFamily: 'Anton', color: '#ffffff', fillOpacity: 100, rotation: 0, curve: 0, width: canvas.width * 0.8, height: canvas.height * 0.1, outlineColor: '#000000', outlineWidth: 5, filter: 'none', filterStrength: 100, animationType: 'none', animationSpeed: 50 });
+            objects.push({ id: Date.now()+1, type: 'text', text: 'BOTTOM TEXT', x: canvas.width/2, y: canvas.height * 0.85, fontSize: canvas.height * 0.1, fontFamily: 'Anton', color: '#ffffff', fillOpacity: 100, rotation: 0, curve: 0, width: canvas.width * 0.8, height: canvas.height * 0.1, outlineColor: '#000000', outlineWidth: 5, filter: 'none', filterStrength: 100, animationType: 'none', animationSpeed: 50 });
         } else if (val === 'split-2-h') {
              objects.push({ id: Date.now(), type: 'shape', shapeType: 'rect', x: canvas.width/2, y: canvas.height * 0.25, width: canvas.width * 0.9, height: canvas.height * 0.45, color: '#d1d5db', opacity: 100, rotation: 0, filter: 'none', filterStrength: 100, animationType: 'none', animationSpeed: 50 });
              objects.push({ id: Date.now()+1, type: 'shape', shapeType: 'rect', x: canvas.width/2, y: canvas.height * 0.75, width: canvas.width * 0.9, height: canvas.height * 0.45, color: '#d1d5db', opacity: 100, rotation: 0, filter: 'none', filterStrength: 100, animationType: 'none', animationSpeed: 50 });
@@ -1683,59 +2572,243 @@
              framesList[currentFrameIndex].bgColor = canvasBackgroundColor;
         } else if (val === 'bluesky-landscape') {
              objects.push({ id: Date.now(), type: 'shape', shapeType: 'rect', x: canvas.width * 0.7, y: canvas.height/2, width: canvas.width * 0.5, height: canvas.height * 0.8, color: '#d1d5db', opacity: 100, rotation: 0, filter: 'none', filterStrength: 100, animationType: 'none', animationSpeed: 50 });
-             objects.push({ id: Date.now()+1, type: 'text', text: 'Catchy Headline\nFor Bluesky', x: canvas.width * 0.25, y: canvas.height * 0.4, fontSize: canvas.height * 0.1, fontFamily: 'Inter', color: '#000000', rotation: 0, curve: 0, width: canvas.width * 0.4, height: canvas.height * 0.2, outlineColor: '#ffffff', outlineWidth: 0, filter: 'none', filterStrength: 100, animationType: 'none', animationSpeed: 50 });
+             objects.push({ id: Date.now()+1, type: 'text', text: 'Catchy Headline\nFor Bluesky', x: canvas.width * 0.25, y: canvas.height * 0.4, fontSize: canvas.height * 0.1, fontFamily: 'Inter', color: '#000000', fillOpacity: 100, rotation: 0, curve: 0, width: canvas.width * 0.4, height: canvas.height * 0.2, outlineColor: '#ffffff', outlineWidth: 0, filter: 'none', filterStrength: 100, animationType: 'none', animationSpeed: 50 });
              canvasBackgroundColor = '#ffffff';
              framesList[currentFrameIndex].bgColor = canvasBackgroundColor;
         }
         
         updateUI();
+        pushMacroHistory();
     };
 
     // --- Interaction Loop ---
     function animate() { redrawCanvas(); requestAnimationFrame(animate); }
     animate();
 
+    // --- Snapping Helper ---
+    function computeSnapDelta(draggedObjs, rawDx, rawDy, disableSnap) {
+        activeSnapGuides = { x: null, y: null };
+        if (disableSnap || draggedObjs.length === 0) return { dx: rawDx, dy: rawDy };
+
+        // Compute group bounding center at proposed position
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        draggedObjs.forEach(o => {
+            const start = dragStartPositions.get(o.id);
+            if (!start) return;
+            const nx = start.x + rawDx;
+            const ny = start.y + rawDy;
+            minX = Math.min(minX, nx - o.width / 2);
+            maxX = Math.max(maxX, nx + o.width / 2);
+            minY = Math.min(minY, ny - o.height / 2);
+            maxY = Math.max(maxY, ny + o.height / 2);
+        });
+        const cx = (minX + maxX) / 2;
+        const cy = (minY + maxY) / 2;
+
+        const targetXs = [canvas.width / 2];
+        const targetYs = [canvas.height / 2];
+        const draggedSet = new Set(draggedObjs.map(o => o.id));
+        objects.forEach(other => {
+            if (other.visible === false || draggedSet.has(other.id)) return;
+            targetXs.push(other.x);
+            targetYs.push(other.y);
+        });
+
+        let bestSnapDx = 0;
+        let bestDistX = SNAP_THRESHOLD + 1;
+        for (const tx of targetXs) {
+            const d = Math.abs(cx - tx);
+            if (d < bestDistX) {
+                bestDistX = d;
+                bestSnapDx = tx - cx;
+                activeSnapGuides.x = tx;
+            }
+        }
+        if (bestDistX > SNAP_THRESHOLD) {
+            bestSnapDx = 0;
+            activeSnapGuides.x = null;
+        }
+
+        let bestSnapDy = 0;
+        let bestDistY = SNAP_THRESHOLD + 1;
+        for (const ty of targetYs) {
+            const d = Math.abs(cy - ty);
+            if (d < bestDistY) {
+                bestDistY = d;
+                bestSnapDy = ty - cy;
+                activeSnapGuides.y = ty;
+            }
+        }
+        if (bestDistY > SNAP_THRESHOLD) {
+            bestSnapDy = 0;
+            activeSnapGuides.y = null;
+        }
+
+        return { dx: rawDx + bestSnapDx, dy: rawDy + bestSnapDy };
+    }
+
     // --- Mouse Handling ---
     function getPos(e) { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
     
+    function findHitObject(p) {
+        for (let i = objects.length - 1; i >= 0; i--) {
+            const o = objects[i];
+            if (o.visible === false || o.locked) continue;
+            if (hitTest(o, p, 0)) return o;
+        }
+        for (let i = objects.length - 1; i >= 0; i--) {
+            const o = objects[i];
+            if (o.visible === false || o.locked) continue;
+            if (hitTest(o, p, 12)) return o;
+        }
+        return null;
+    }
+
     canvas.onmousedown = (e) => {
-        const p = getPos(e); let found = false;
+        const p = getPos(e);
+        didTransform = false;
+        activeSnapGuides = { x: null, y: null };
+        let found = false;
+
         const sel = objects.find(o => o.id === selectedObjectId);
-        if (sel) {
+        if (sel && !sel.locked && sel.visible !== false && selectedObjectIds.length === 1 && !e.shiftKey) {
             currentAction = getAction(sel, p);
             if (currentAction) {
                 found = true;
                 dragStartData = { dist: Math.hypot(p.x - sel.x, p.y - sel.y), w: sel.width, h: sel.height, fs: sel.fontSize, rot: sel.rotation };
             }
         }
+
         if (!found) {
-            for (let i = objects.length - 1; i >= 0; i--) {
-                const o = objects[i];
-                if (hitTest(o, p)) { setSelectedObject(o.id); currentAction = 'dragging'; dragOffsetX = p.x - o.x; dragOffsetY = p.y - o.y; found = true; break; }
+            const hit = findHitObject(p);
+            if (hit) {
+                found = true;
+                if (e.shiftKey) {
+                    toggleObjectSelection(hit.id, true);
+                } else if (!selectedObjectIds.includes(hit.id)) {
+                    setSelectedObject(hit.id, true);
+                } else {
+                    selectedObjectId = hit.id;
+                    updateUI();
+                }
+
+                if (selectedObjectIds.includes(hit.id)) {
+                    currentAction = 'dragging';
+                    dragStartMouse = { x: p.x, y: p.y };
+                    dragStartPositions = new Map();
+                    getSelectedObjects().forEach(o => {
+                        if (!o.locked) dragStartPositions.set(o.id, { x: o.x, y: o.y });
+                    });
+                    dragOffsetX = p.x - hit.x;
+                    dragOffsetY = p.y - hit.y;
+                }
             }
         }
-        if (!found) setSelectedObject(null);
+
+        if (!found && !e.shiftKey) setSelectedObject(null);
     };
 
     window.onmousemove = (e) => {
-        if (!currentAction || !selectedObjectId) return;
-        const p = getPos(e); const o = objects.find(obj => obj.id === selectedObjectId);
-        if (currentAction === 'dragging') { o.x = p.x - dragOffsetX; o.y = p.y - dragOffsetY; }
-        else if (currentAction === 'rotating') { o.rotation = Math.atan2(p.y - o.y, p.x - o.x) * 180 / Math.PI + 90; }
-        else if (currentAction === 'resizing') {
-            const ratio = Math.hypot(p.x - o.x, p.y - o.y) / dragStartData.dist;
-            if (o.type === 'text') o.fontSize = Math.max(10, dragStartData.fs * ratio);
-            else { o.width = dragStartData.w * ratio; o.height = dragStartData.h * ratio; if (o.type === 'image') o.scale = o.width / o.img.width; }
+        if (!currentAction || selectedObjectIds.length === 0) return;
+        const p = getPos(e);
+        if (currentAction === 'dragging') {
+            const dragged = getSelectedObjects().filter(o => !o.locked && dragStartPositions.has(o.id));
+            if (dragged.length === 0) return;
+            const rawDx = p.x - dragStartMouse.x;
+            const rawDy = p.y - dragStartMouse.y;
+            const { dx, dy } = computeSnapDelta(dragged, rawDx, rawDy, e.altKey);
+            dragged.forEach(o => {
+                const start = dragStartPositions.get(o.id);
+                o.x = start.x + dx;
+                o.y = start.y + dy;
+            });
+            didTransform = true;
+        } else {
+            const o = objects.find(obj => obj.id === selectedObjectId);
+            if (!o || o.locked) return;
+            if (currentAction === 'rotating') {
+                o.rotation = Math.atan2(p.y - o.y, p.x - o.x) * 180 / Math.PI + 90;
+                didTransform = true;
+            } else if (currentAction === 'resizing') {
+                const ratio = Math.hypot(p.x - o.x, p.y - o.y) / (dragStartData.dist || 1);
+                if (o.type === 'text') o.fontSize = Math.max(10, dragStartData.fs * ratio);
+                else { o.width = Math.max(10, dragStartData.w * ratio); o.height = Math.max(10, dragStartData.h * ratio); if (o.type === 'image') o.scale = o.width / o.img.width; }
+                didTransform = true;
+            }
         }
         updateUI();
     };
 
-    window.onmouseup = () => currentAction = null;
+    window.onmouseup = () => {
+        if (currentAction && didTransform) {
+            pushMacroHistory();
+        }
+        currentAction = null;
+        didTransform = false;
+        activeSnapGuides = { x: null, y: null };
+    };
 
-    function hitTest(o, p) {
+    // --- Keyboard Shortcuts (Macro Edit View) ---
+    window.addEventListener('keydown', (e) => {
+        if (!macroEditorView || macroEditorView.classList.contains('hidden')) return;
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable);
+        if (isTyping) return;
+
+        const ctrl = e.ctrlKey || e.metaKey;
+        const key = e.key.toLowerCase();
+
+        if (ctrl && key === 'z') {
+            e.preventDefault();
+            if (e.shiftKey) redoMacro();
+            else undoMacro();
+            return;
+        }
+        if (ctrl && key === 'y') {
+            e.preventDefault();
+            redoMacro();
+            return;
+        }
+        if (ctrl && key === 'd') {
+            e.preventDefault();
+            duplicateSelectedLayers();
+            return;
+        }
+        if (ctrl && key === 'a') {
+            e.preventDefault();
+            const allSelectable = objects.filter(o => o.visible !== false && !o.locked).map(o => o.id);
+            if (allSelectable.length > 0) setSelectedObjects(allSelectable, true);
+            return;
+        }
+        if (e.key === 'Escape') {
+            setSelectedObject(null);
+            return;
+        }
+        if (e.key === 'Delete' || e.key === 'Backspace') {
+            if (selectedObjectIds.length > 0) {
+                e.preventDefault();
+                deleteSelectedLayers();
+            }
+            return;
+        }
+
+        // Arrow key nudging (1px, or 10px with Shift)
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+            const movable = getSelectedObjects().filter(o => !o.locked);
+            if (movable.length === 0) return;
+            e.preventDefault();
+            const step = e.shiftKey ? 10 : 1;
+            const dx = e.key === 'ArrowLeft' ? -step : (e.key === 'ArrowRight' ? step : 0);
+            const dy = e.key === 'ArrowUp' ? -step : (e.key === 'ArrowDown' ? step : 0);
+            movable.forEach(o => { o.x += dx; o.y += dy; });
+            scheduleHistoryPush();
+        }
+    });
+
+    function hitTest(o, p, minHalfSize = 0) {
         const dx = p.x - o.x, dy = p.y - o.y, a = -o.rotation * Math.PI / 180;
         const rx = dx * Math.cos(a) - dy * Math.sin(a), ry = dx * Math.sin(a) + dy * Math.cos(a);
-        return Math.abs(rx) < o.width / 2 && Math.abs(ry) < o.height / 2;
+        return Math.abs(rx) < Math.max(o.width / 2, minHalfSize) && Math.abs(ry) < Math.max(o.height / 2, minHalfSize);
     }
 
     function getAction(o, p) {
@@ -1746,36 +2819,151 @@
         return null;
     }
 
-    // --- Input Listeners ---
-    [textInput, fontSizeInputNum, rotationInputNum, colorPicker, fontStyleSelect, outlineColorPicker, outlineWidthInput, textCurveInput, imageSizeInput, cropPanXInput, cropPanYInput, cropWidthInput, cropHeightInput, shapeTypeSelect, shapeWidthInput, shapeHeightInput, shapeColorPicker, layerOpacityInput, filterSelect, filterStrengthInput, animationTypeSelect, animationSpeedInput].forEach(el => {
+    // --- Input Listeners (Batch-aware for Multi-Select) ---
+    if (textCurveVal) {
+        textCurveVal.onclick = () => {
+            const texts = getSelectedObjects().filter(o => o.type === 'text');
+            if (texts.length === 0) return;
+            texts.forEach(o => { o.curve = 0; });
+            textCurveInput.value = 0;
+            textCurveVal.textContent = '0';
+            pushMacroHistory();
+        };
+    }
+
+    [textInput, fontSizeInputNum, rotationInputNum, colorPicker, fillOpacityInput, fontStyleSelect, outlineColorPicker, outlineWidthInput, textCurveInput, imageSizeInput, cropPanXInput, cropPanYInput, cropWidthInput, cropHeightInput, shapeTypeSelect, shapeWidthInput, shapeHeightInput, shapeColorPicker, layerOpacityInput, filterSelect, filterStrengthInput, animationTypeSelect, animationSpeedInput].forEach(el => {
         el.oninput = () => {
-            const o = objects.find(obj => obj.id === selectedObjectId); if (!o) return;
-            if (el === textInput) { o.text = el.value; updateLayerList(); }
-            if (el === fontSizeInputNum) o.fontSize = parseFloat(el.value);
-            if (el === rotationInputNum) o.rotation = parseFloat(el.value);
-            if (el === textCurveInput) o.curve = parseFloat(el.value);
-            if (el === colorPicker || el === shapeColorPicker) o.color = el.value;
-            if (el === fontStyleSelect) o.fontFamily = el.value;
-            if (el === outlineColorPicker) o.outlineColor = el.value;
-            if (el === outlineWidthInput) o.outlineWidth = parseFloat(el.value);
-            if (el === imageSizeInput) { o.scale = el.value / 100; o.width = o.img.width * o.scale; o.height = o.img.height * o.scale; }
-            if (el === cropPanXInput) o.cropPanX = parseFloat(el.value);
-            if (el === cropPanYInput) o.cropPanY = parseFloat(el.value);
-            if (el === cropWidthInput) o.cropWidth = parseFloat(el.value);
-            if (el === cropHeightInput) o.cropHeight = parseFloat(el.value);
-            if (el === shapeTypeSelect) { o.shapeType = el.value; updateLayerList(); }
-            if (el === shapeWidthInput) o.width = parseFloat(el.value);
-            if (el === shapeHeightInput) o.height = parseFloat(el.value);
-            if (el === layerOpacityInput) o.opacity = parseFloat(el.value);
-            if (el === filterSelect) o.filter = el.value;
-            if (el === filterStrengthInput) o.filterStrength = parseFloat(el.value);
-            if (el === animationTypeSelect) o.animationType = el.value;
-            if (el === animationSpeedInput) o.animationSpeed = parseFloat(el.value);
+            const selected = getSelectedObjects();
+            const primary = objects.find(obj => obj.id === selectedObjectId) || selected[0];
+            if (!primary) return;
+
+            const texts = selected.filter(o => o.type === 'text');
+            const images = selected.filter(o => o.type === 'image');
+            const shapes = selected.filter(o => o.type === 'shape');
+
+            if (el === textInput) {
+                primary.text = el.value;
+                updateLayerList();
+                syncEffectBadges(primary);
+                updateSplitButtons(primary);
+                scheduleHistoryPush();
+            }
+            if (el === fontSizeInputNum) {
+                const v = parseFloat(el.value);
+                if (!isNaN(v)) texts.forEach(o => { o.fontSize = v; });
+            }
+            if (el === rotationInputNum) {
+                const v = parseFloat(el.value);
+                if (!isNaN(v)) selected.forEach(o => { o.rotation = v; });
+            }
+            if (el === textCurveInput) {
+                const v = parseFloat(el.value);
+                texts.forEach(o => { o.curve = v; });
+                if (textCurveVal) textCurveVal.textContent = `${Math.round(v)}`;
+            }
+            if (el === colorPicker) {
+                texts.forEach(o => { o.color = el.value; });
+            }
+            if (el === shapeColorPicker) {
+                shapes.forEach(o => { o.color = el.value; });
+            }
+            if (el === fillOpacityInput) {
+                const v = parseFloat(el.value);
+                texts.forEach(o => { o.fillOpacity = v; });
+                if (fillOpacityVal) fillOpacityVal.textContent = `${Math.round(v)}%`;
+            }
+            if (el === fontStyleSelect) {
+                texts.forEach(o => { o.fontFamily = el.value; });
+            }
+            if (el === outlineColorPicker) {
+                texts.forEach(o => { o.outlineColor = el.value; });
+            }
+            if (el === outlineWidthInput) {
+                const v = parseFloat(el.value);
+                texts.forEach(o => { o.outlineWidth = v; });
+                if (outlineWidthVal) outlineWidthVal.textContent = `${Math.round(v)}px`;
+            }
+            if (el === imageSizeInput) {
+                const v = parseFloat(el.value);
+                images.forEach(o => {
+                    o.scale = v / 100;
+                    o.width = o.img.width * o.scale;
+                    o.height = o.img.height * o.scale;
+                });
+                if (imageSizeVal) imageSizeVal.textContent = `${Math.round(v)}%`;
+            }
+            if (el === cropPanXInput) {
+                const v = parseFloat(el.value);
+                images.forEach(o => { o.cropPanX = v; });
+                if (cropPanXVal) cropPanXVal.textContent = `${Math.round(v)}`;
+            }
+            if (el === cropPanYInput) {
+                const v = parseFloat(el.value);
+                images.forEach(o => { o.cropPanY = v; });
+                if (cropPanYVal) cropPanYVal.textContent = `${Math.round(v)}`;
+            }
+            if (el === cropWidthInput) {
+                const v = parseFloat(el.value);
+                images.forEach(o => { o.cropWidth = v; });
+                if (cropWidthVal) cropWidthVal.textContent = `${Math.round(v)}%`;
+            }
+            if (el === cropHeightInput) {
+                const v = parseFloat(el.value);
+                images.forEach(o => { o.cropHeight = v; });
+                if (cropHeightVal) cropHeightVal.textContent = `${Math.round(v)}%`;
+            }
+            if (el === shapeTypeSelect) {
+                shapes.forEach(o => { o.shapeType = el.value; });
+                updateLayerList();
+            }
+            if (el === shapeWidthInput) {
+                const v = parseFloat(el.value);
+                if (!isNaN(v)) shapes.forEach(o => { o.width = v; });
+            }
+            if (el === shapeHeightInput) {
+                const v = parseFloat(el.value);
+                if (!isNaN(v)) shapes.forEach(o => { o.height = v; });
+            }
+            if (el === layerOpacityInput) {
+                const v = parseFloat(el.value);
+                selected.forEach(o => { o.opacity = v; });
+                if (layerOpacityVal) layerOpacityVal.textContent = `${Math.round(v)}%`;
+            }
+            if (el === filterSelect) {
+                selected.forEach(o => { o.filter = el.value; });
+                syncEffectBadges(primary);
+            }
+            if (el === filterStrengthInput) {
+                const v = parseFloat(el.value);
+                selected.forEach(o => { o.filterStrength = v; });
+                if (filterStrengthVal) filterStrengthVal.textContent = `${Math.round(v)}%`;
+            }
+            if (el === animationTypeSelect) {
+                selected.forEach(o => { o.animationType = el.value; });
+                syncEffectBadges(primary);
+            }
+            if (el === animationSpeedInput) {
+                const v = parseFloat(el.value);
+                selected.forEach(o => { o.animationSpeed = v; });
+                if (animationSpeedVal) animationSpeedVal.textContent = `${Math.round(v)}`;
+            }
+        };
+        el.onchange = () => {
+            if (selectedObjectIds.length > 0) pushMacroHistory();
         };
     });
 
-    bgColorInput.oninput = () => { canvasBackgroundColor = bgColorInput.value; transparentBgCheckbox.checked = false; };
-    transparentBgCheckbox.onchange = () => canvasBackgroundColor = transparentBgCheckbox.checked ? 'transparent' : bgColorInput.value;
+    bgColorInput.oninput = () => {
+        canvasBackgroundColor = bgColorInput.value;
+        transparentBgCheckbox.checked = false;
+        syncBgControlsUI();
+    };
+    bgColorInput.onchange = () => pushMacroHistory();
+    transparentBgCheckbox.onchange = () => {
+        canvasBackgroundColor = transparentBgCheckbox.checked ? 'transparent' : bgColorInput.value;
+        syncBgControlsUI();
+        pushMacroHistory();
+    };
     sidebarToggle.onclick = () => {
         sidebar.classList.toggle('collapsed');
         toggleIcon.style.transform = sidebar.classList.contains('collapsed') ? 'rotate(180deg)' : '';
@@ -1789,7 +2977,33 @@
         const link = document.createElement('a'); link.download = 'composition.png';
         link.href = await captureFrame(0, true); link.click();
         btn.textContent = txt; btn.disabled = false;
+        showMacroToast('Exported PNG');
     };
+
+    if (copyPngButton) {
+        copyPngButton.onclick = async () => {
+            const btn = copyPngButton;
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            try {
+                const dataUrl = await captureFrame(0, true);
+                const res = await fetch(dataUrl);
+                const blob = await res.blob();
+                if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+                    throw new Error('Clipboard API unavailable');
+                }
+                await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                btn.textContent = 'Copied!';
+                showMacroToast('Copied PNG to clipboard');
+                setTimeout(() => { btn.innerHTML = origHtml; btn.disabled = false; }, 1200);
+            } catch (err) {
+                console.error(err);
+                showMacroToast('Clipboard copy blocked — use Export PNG');
+                btn.innerHTML = origHtml;
+                btn.disabled = false;
+            }
+        };
+    }
 
     exportGifButton.onclick = async () => {
         const btn = exportGifButton; const txt = btn.textContent;
@@ -1835,13 +3049,14 @@
 
     let exportWidth, exportHeight;
     async function captureFrame(timeOffset, isHighRes) {
+        const visibleObjects = objects.filter(o => o.visible !== false);
         let minX, minY, maxX, maxY;
         if (useFixedRatio) {
             minX = 0; minY = 0; maxX = canvas.width; maxY = canvas.height;
         } else {
             minX = Infinity; minY = Infinity; maxX = -Infinity; maxY = -Infinity;
-            if (objects.length === 0) return canvas.toDataURL();
-            objects.forEach(o => {
+            if (visibleObjects.length === 0) return canvas.toDataURL();
+            visibleObjects.forEach(o => {
                 minX = Math.min(minX, o.x - o.width/2); minY = Math.min(minY, o.y - o.height/2);
                 maxX = Math.max(maxX, o.x + o.width/2); maxY = Math.max(maxY, o.y + o.height/2);
             });
@@ -1854,7 +3069,7 @@
         const tCtx = c.getContext('2d');
         if (canvasBackgroundColor !== 'transparent') { tCtx.fillStyle = canvasBackgroundColor; tCtx.fillRect(0, 0, c.width, c.height); }
         
-        objects.forEach(o => {
+        visibleObjects.forEach(o => {
             tCtx.save();
             let animX = 0, animY = 0, animScale = 1, animRotation = 0, animHue = 0, animOpacity = 1;
             const speed = (o.animationSpeed || 50) / 500;
@@ -1894,6 +3109,7 @@
             tCtx.globalAlpha = (o.opacity !== undefined ? o.opacity / 100 : 1) * animOpacity;
             
             let fStr = getFilterString(o.filter, o.filterStrength);
+            if (animHue !== 0) fStr += ` hue-rotate(${animHue}deg)`;
             tCtx.filter = fStr || 'none';
             
             if (o.type === 'image') {
@@ -1907,60 +3123,7 @@
                 const px = (o.cropPanX / 100) * (1 - cw), py = (o.cropPanY / 100) * (1 - ch);
                 tCtx.drawImage(img, img.width*(0.5-cw/2+px), img.height*(0.5-ch/2+py), img.width*cw, img.height*ch, -o.width/2, -o.height/2, o.width, o.height);
             } else if (o.type === 'text') {
-                tCtx.font = `${o.fontSize}px "${o.fontFamily}"`; tCtx.fillStyle = o.color; tCtx.textAlign = 'center'; tCtx.textBaseline = 'middle';
-                const visibleText = displayText.substring(0, typewriterCharCount);
-                const lines = visibleText.split('\n'); const lh = o.fontSize * 1.2;
-                
-                if (o.curve && o.curve !== 0) {
-                    const radius = 10000 / o.curve;
-                    lines.forEach((line, lineIdx) => {
-                        const chars = line.split('');
-                        const totalWidth = tCtx.measureText(line).width;
-                        let currentAngle = - (totalWidth / radius) / 2;
-                        chars.forEach((char, charIdx) => {
-                            const charWidth = tCtx.measureText(char).width;
-                            const angleStep = charWidth / radius;
-                            tCtx.save();
-                            const angle = currentAngle + angleStep / 2;
-                            tCtx.rotate(angle);
-                            
-                            let waveY = 0;
-                            if (o.animationType === 'wave') waveY = Math.sin(t + charIdx * 0.5) * 10;
-                            
-                            tCtx.translate(0, -radius + (lineIdx * lh) + waveY);
-                            if (o.outlineWidth > 0) {
-                                tCtx.strokeStyle = o.outlineColor;
-                                tCtx.lineWidth = o.outlineWidth;
-                                tCtx.strokeText(char, 0, 0);
-                            }
-                            tCtx.fillText(char, 0, 0);
-                            tCtx.restore();
-                            currentAngle += angleStep;
-                        });
-                    });
-                } else {
-                    const th = lines.length * lh;
-                    const charWaveEnabled = o.animationType === 'wave' && lines.length === 1;
-
-                    if (charWaveEnabled) {
-                        const chars = visibleText.split('');
-                        let currentX = -tCtx.measureText(visibleText).width / 2;
-                        chars.forEach((char, charIdx) => {
-                            const cw = tCtx.measureText(char).width;
-                            const waveY = Math.sin(t + charIdx * 0.5) * 10;
-                            if (o.outlineWidth > 0) {
-                                tCtx.strokeStyle = o.outlineColor;
-                                tCtx.lineWidth = o.outlineWidth;
-                                tCtx.strokeText(char, currentX + cw/2, (lh / 2) - (th / 2) + waveY);
-                            }
-                            tCtx.fillText(char, currentX + cw/2, (lh / 2) - (th / 2) + waveY);
-                            currentX += cw;
-                        });
-                    } else {
-                        if (o.outlineWidth > 0) { tCtx.strokeStyle = o.outlineColor; tCtx.lineWidth = o.outlineWidth; lines.forEach((l, i) => tCtx.strokeText(l, 0, (i * lh) - (th / 2) + (lh / 2))); }
-                        lines.forEach((l, i) => tCtx.fillText(l, 0, (i * lh) - (th / 2) + (lh / 2)));
-                    }
-                }
+                drawTextObject(tCtx, o, displayText, typewriterCharCount, t, false);
             } else if (o.type === 'shape') {
                 tCtx.fillStyle = o.color;
                 if (o.shapeType === 'rect') tCtx.fillRect(-o.width / 2, -o.height / 2, o.width, o.height);
@@ -2021,7 +3184,9 @@
 
     window.addEventListener('load', () => {
         initializeCanvas();
+        switchMacroTab('canvas');
         updateUI();
+        pushMacroHistory();
         if (window.location.hash === '#wallpaper') {
             switchAppTab('wallpaper');
         }
