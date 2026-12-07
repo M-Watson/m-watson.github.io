@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konane | M-Watson</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Oxygen">
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --text-color: #1e293b;
+            --muted-text: #64748b;
+            --surface-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --accent-color: #5b21b6;
+            --accent-hover: #4c1d95;
+            --accent-soft: rgba(91, 33, 182, 0.12);
+            --board-bg: #e7dfd3;
+            --board-border: #cfc2ae;
+            --cell-bg: #dfd5c5;
+            --cell-alt: #d7ccb9;
+            --cell-last: rgba(91, 33, 182, 0.14);
+            --stone-black-top: #374151;
+            --stone-black-bot: #111827;
+            --stone-white-top: #ffffff;
+            --stone-white-bot: #e2e8f0;
+            --stone-white-border: #cbd5e1;
+            --target-color: #5b21b6;
+            --opening-ring: #d97706;
+            --capture-flash: #ef4444;
+            --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+        }
+
+        body.dark-mode {
+            --bg-color: #0b0f17;
+            --text-color: #f1f5f9;
+            --muted-text: #94a3b8;
+            --surface-bg: #131b26;
+            --border-color: #243447;
+            --accent-color: #8b5cf6;
+            --accent-hover: #7c3aed;
+            --accent-soft: rgba(139, 92, 246, 0.18);
+            --board-bg: #1a2230;
+            --board-border: #2c394d;
+            --cell-bg: #141b27;
+            --cell-alt: #18202e;
+            --cell-last: rgba(139, 92, 246, 0.2);
+            --stone-black-top: #475569;
+            --stone-black-bot: #0f172a;
+            --stone-white-top: #f8fafc;
+            --stone-white-bot: #cbd5e1;
+            --stone-white-border: #94a3b8;
+            --target-color: #a78bfa;
+            --opening-ring: #fbbf24;
+            --capture-flash: #f87171;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Oxygen', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 1.5rem 1rem 2.5rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: background-color 0.25s, color 0.25s;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 640px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Top Bar */
+        .top-nav {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: var(--accent-color);
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .icon-btn {
+            background: var(--surface-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-size: 0.85rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .icon-btn:hover {
+            border-color: var(--accent-color);
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2rem;
+            color: var(--accent-color);
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            margin: 0.25rem 0 0;
+            color: var(--muted-text);
+            font-size: 0.95rem;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            margin-bottom: 1rem;
+        }
+
+        .segmented {
+            display: inline-flex;
+            background: var(--surface-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 3px;
+            gap: 2px;
+        }
+
+        .seg-btn {
+            border: none;
+            background: transparent;
+            color: var(--muted-text);
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 600;
+            padding: 6px 11px;
+            border-radius: 6px;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .seg-btn.active {
+            background: var(--accent-color);
+            color: #ffffff;
+        }
+
+        .btn {
+            border: 1px solid var(--border-color);
+            background: var(--surface-bg);
+            color: var(--text-color);
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 600;
+            padding: 8px 13px;
+            border-radius: 8px;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            transition: border-color 0.2s, background-color 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            border-color: var(--accent-color);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+
+        /* Status Bar */
+        .status-bar {
+            width: 100%;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            padding: 0.55rem 1rem;
+            margin-bottom: 0.85rem;
+            border-radius: 10px;
+            background: var(--surface-bg);
+            border: 1px solid var(--border-color);
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-align: center;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .status-bar.highlight {
+            border-color: var(--accent-color);
+            background: var(--accent-soft);
+        }
+
+        .mini-stone {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: inline-block;
+        }
+
+        .mini-stone.black {
+            background: radial-gradient(circle at 35% 30%, var(--stone-black-top), var(--stone-black-bot));
+        }
+
+        .mini-stone.white {
+            background: radial-gradient(circle at 35% 30%, var(--stone-white-top), var(--stone-white-bot));
+            border: 1px solid var(--stone-white-border);
+        }
+
+        .mini-stone.done {
+            background: var(--opening-ring);
+        }
+
+        /* Compact Score / Meta Strip */
+        .meta-strip {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 0.25rem;
+            margin-bottom: 0.6rem;
+            font-size: 0.82rem;
+            color: var(--muted-text);
+        }
+
+        .meta-side {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-weight: 600;
+        }
+
+        /* Board */
+        .board-frame {
+            width: min(100%, 460px, max(280px, calc(100dvh - 300px)));
+            background: var(--board-bg);
+            border: 2px solid var(--board-border);
+            border-radius: 18px;
+            padding: 12px;
+            box-shadow: var(--shadow);
+            user-select: none;
+        }
+
+        .board {
+            display: grid;
+            gap: 5px;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+        }
+
+        .board[data-size="8"] {
+            gap: 4px;
+        }
+
+        .cell {
+            appearance: none;
+            -webkit-appearance: none;
+            margin: 0;
+            padding: 0;
+            font: inherit;
+            line-height: 0;
+            position: relative;
+            width: 100%;
+            height: 100%;
+            aspect-ratio: 1 / 1;
+            min-width: 0;
+            min-height: 0;
+            background: var(--cell-bg);
+            border: 1.5px solid transparent;
+            border-radius: 10px;
+            display: block;
+            cursor: default;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.15s, border-color 0.15s, transform 0.12s;
+        }
+
+        .cell.alt {
+            background: var(--cell-alt);
+        }
+
+        .cell.last-move {
+            background: var(--cell-last);
+        }
+
+        .cell.clickable {
+            cursor: pointer;
+        }
+
+        @media (hover: hover) {
+            .cell.clickable:hover {
+                border-color: var(--accent-color);
+            }
+        }
+
+        .cell.clickable:focus-visible {
+            outline: 2px solid var(--accent-color);
+            outline-offset: -2px;
+        }
+
+        .cell.selected {
+            border-color: var(--accent-color);
+            background: var(--accent-soft);
+        }
+
+        .cell.opening-choice {
+            cursor: pointer;
+            border-color: var(--opening-ring);
+        }
+
+        @media (hover: hover) {
+            .cell.opening-choice:hover {
+                transform: scale(1.03);
+                box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.22);
+            }
+        }
+
+        .cell.target {
+            cursor: pointer;
+            border-color: var(--target-color);
+            background: var(--accent-soft);
+        }
+
+        .cell.target::after {
+            content: '';
+            position: absolute;
+            inset: 31%;
+            border-radius: 50%;
+            border: 2.5px solid var(--target-color);
+            background: rgba(139, 92, 246, 0.18);
+            transition: transform 0.15s;
+        }
+
+        @media (hover: hover) {
+            .cell.target:hover::after {
+                transform: scale(1.2);
+                background: var(--target-color);
+            }
+        }
+
+        .cell.captured-flash {
+            border-color: var(--capture-flash);
+            box-shadow: inset 0 0 0 2px rgba(239, 68, 68, 0.35);
+        }
+
+        .stone {
+            position: absolute;
+            inset: 13%;
+            border-radius: 50%;
+            pointer-events: none;
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .stone.black {
+            background: radial-gradient(circle at 32% 28%, var(--stone-black-top), var(--stone-black-bot));
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.18);
+        }
+
+        .stone.white {
+            background: radial-gradient(circle at 32% 28%, var(--stone-white-top), var(--stone-white-bot));
+            border: 1px solid var(--stone-white-border);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.18), inset 0 -1px 2px rgba(0, 0, 0, 0.08);
+        }
+
+        @media (hover: hover) {
+            .cell.clickable:hover .stone {
+                transform: translateY(-2px) scale(1.04);
+            }
+        }
+
+        .cell.selected .stone {
+            transform: scale(1.06);
+            box-shadow: 0 0 0 2.5px var(--accent-color), 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .cell.jump-preview .stone {
+            opacity: 0.45;
+            transform: scale(0.88);
+        }
+
+        /* Collapsible Rules */
+        .rules-panel {
+            width: 100%;
+            margin-top: 1.25rem;
+            background: var(--surface-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            font-size: 0.9rem;
+            line-height: 1.55;
+            color: var(--muted-text);
+            display: none;
+        }
+
+        .rules-panel.open {
+            display: block;
+        }
+
+        .rules-panel h2 {
+            margin: 0 0 0.5rem;
+            font-size: 1rem;
+            color: var(--text-color);
+        }
+
+        .rules-panel ul {
+            margin: 0;
+            padding-left: 1.2rem;
+        }
+
+        .rules-panel li {
+            margin-bottom: 0.35rem;
+        }
+
+        .rules-panel strong {
+            color: var(--text-color);
+        }
+
+        @media (max-width: 560px) {
+            body {
+                padding: 0.75rem 0.65rem 1.75rem;
+            }
+
+            .top-nav {
+                margin-bottom: 0.65rem;
+            }
+
+            header {
+                margin-bottom: 0.65rem;
+            }
+
+            h1 {
+                font-size: 1.6rem;
+            }
+
+            .subtitle {
+                font-size: 0.85rem;
+            }
+
+            .controls {
+                gap: 0.4rem;
+                margin-bottom: 0.7rem;
+            }
+
+            .seg-btn {
+                padding: 6px 9px;
+                font-size: 0.79rem;
+            }
+
+            .btn {
+                padding: 7px 11px;
+                font-size: 0.79rem;
+            }
+
+            .status-bar {
+                min-height: 38px;
+                padding: 0.45rem 0.75rem;
+                margin-bottom: 0.6rem;
+                font-size: 0.86rem;
+            }
+
+            .meta-strip {
+                font-size: 0.78rem;
+                margin-bottom: 0.45rem;
+            }
+
+            .board-frame {
+                width: min(100%, 400px, max(260px, calc(100dvh - 220px)));
+                padding: 8px;
+                border-radius: 14px;
+            }
+
+            .board {
+                gap: 4px;
+            }
+
+            .board[data-size="8"] {
+                gap: 3px;
+            }
+
+            .cell {
+                border-radius: 7px;
+            }
+
+            .board[data-size="8"] .cell {
+                border-radius: 5px;
+            }
+
+            .board[data-size="8"] .stone {
+                inset: 11%;
+            }
+        }
+
+        @media (max-height: 500px) and (orientation: landscape) {
+            body {
+                padding: 0.5rem 0.75rem 1rem;
+            }
+
+            .top-nav {
+                margin-bottom: 0.35rem;
+            }
+
+            header {
+                margin-bottom: 0.4rem;
+            }
+
+            h1 {
+                font-size: 1.35rem;
+            }
+
+            .subtitle {
+                display: none;
+            }
+
+            .controls {
+                margin-bottom: 0.45rem;
+                gap: 0.35rem;
+            }
+
+            .status-bar {
+                min-height: 34px;
+                padding: 0.35rem 0.75rem;
+                margin-bottom: 0.4rem;
+                font-size: 0.84rem;
+            }
+
+            .board-frame {
+                width: min(100%, 380px, max(165px, calc(100dvh - 205px)));
+                padding: 6px;
+            }
+        }
+    </style>
+    <script>
+        if (localStorage.getItem("dark-mode") === "true") {
+            document.documentElement.classList.add("dark-mode");
+        }
+    </script>
+</head>
+<body>
+    <script>
+        if (localStorage.getItem("dark-mode") === "true") {
+            document.body.classList.add("dark-mode");
+        }
+    </script>
+
+    <div class="container">
+        <nav class="top-nav">
+            <a href="../index.html" class="back-link">← Back to Games</a>
+            <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode">
+                <span id="theme-label">Dark</span>
+            </button>
+        </nav>
+
+        <header>
+            <h1>Konane</h1>
+            <p class="subtitle">Hawaiian Checkers vs. Computer AI</p>
+        </header>
+
+        <div class="controls">
+            <div class="segmented" role="group" aria-label="Board Size">
+                <button class="seg-btn size-btn active" data-size="6" type="button">6×6</button>
+                <button class="seg-btn size-btn" data-size="8" type="button">8×8</button>
+            </div>
+            <div class="segmented" role="group" aria-label="AI Difficulty">
+                <button class="seg-btn diff-btn" data-difficulty="easy" type="button">Easy</button>
+                <button class="seg-btn diff-btn active" data-difficulty="medium" type="button">Medium</button>
+                <button class="seg-btn diff-btn" data-difficulty="hard" type="button">Hard</button>
+            </div>
+            <button class="btn btn-primary" id="new-game-btn" type="button">New Game</button>
+            <button class="btn" id="rules-toggle" type="button" aria-expanded="false">Rules</button>
+        </div>
+
+        <div class="status-bar" id="status-bar" aria-live="polite">
+            <span class="mini-stone black" id="turn-icon"></span>
+            <span id="status-text">Opening: remove a highlighted Black stone (center or corner).</span>
+        </div>
+
+        <div class="meta-strip">
+            <span class="meta-side">
+                <span class="mini-stone black"></span>
+                <span>You: <strong id="black-count">18</strong></span>
+            </span>
+            <span id="move-counter">Move 1</span>
+            <span class="meta-side">
+                <span>CPU: <strong id="white-count">18</strong></span>
+                <span class="mini-stone white"></span>
+            </span>
+        </div>
+
+        <div class="board-frame">
+            <div class="board" id="board" role="grid" aria-label="Konane Board"></div>
+        </div>
+
+        <section class="rules-panel" id="rules-panel">
+            <h2>How to Play (Konane Rules)</h2>
+            <ul>
+                <li><strong>Opening (First 2 Moves):</strong> You (Black) remove one highlighted Black stone from the center or a corner. The Computer (White) then removes one orthogonally adjacent White stone.</li>
+                <li><strong>Capturing Jumps:</strong> On each turn, jump one of your stones <strong>orthogonally</strong> (up, down, left, or right — never diagonally) over an adjacent opponent stone into an empty square, removing the jumped stone.</li>
+                <li><strong>Multi-Jumps:</strong> You may continue jumping in the <strong>same straight line</strong> over additional opponent stones if empty spaces exist. No 90° turns are allowed, and stopping early is always your choice.</li>
+                <li><strong>Winning:</strong> The first player with <strong>no legal jump</strong> loses. The last player able to move wins!</li>
+            </ul>
+        </section>
+    </div>
+
+    <script>
+        (() => {
+            // Cell values: 0 = empty, 1 = Black (Human), 2 = White (Computer AI)
+            const EMPTY = 0;
+            const BLACK = 1;
+            const WHITE = 2;
+            const DIRS = [
+                [-1, 0],
+                [1, 0],
+                [0, -1],
+                [0, 1]
+            ];
+
+            const state = {
+                size: 6,
+                board: new Uint8Array(36),
+                phase: 'opening-black', // 'opening-black' | 'opening-white' | 'play' | 'over'
+                turn: BLACK,
+                difficulty: 'medium',
+                selected: null,
+                lastRemoved: null,
+                lastMoveCells: [],
+                animating: false,
+                moveNumber: 1,
+                gameId: 0
+            };
+
+            const els = {
+                board: document.getElementById('board'),
+                statusBar: document.getElementById('status-bar'),
+                statusText: document.getElementById('status-text'),
+                turnIcon: document.getElementById('turn-icon'),
+                blackCount: document.getElementById('black-count'),
+                whiteCount: document.getElementById('white-count'),
+                moveCounter: document.getElementById('move-counter'),
+                newGameBtn: document.getElementById('new-game-btn'),
+                rulesToggle: document.getElementById('rules-toggle'),
+                rulesPanel: document.getElementById('rules-panel'),
+                themeToggle: document.getElementById('theme-toggle'),
+                themeLabel: document.getElementById('theme-label'),
+                sizeBtns: document.querySelectorAll('.size-btn'),
+                diffBtns: document.querySelectorAll('.diff-btn')
+            };
+
+            // --- Core Pure Rules Engine ---
+            function createInitialBoard(size) {
+                const board = new Uint8Array(size * size);
+                for (let r = 0; r < size; r++) {
+                    for (let c = 0; c < size; c++) {
+                        board[r * size + c] = (r + c) % 2 === 0 ? BLACK : WHITE;
+                    }
+                }
+                return board;
+            }
+
+            function getOpeningBlackCells(size) {
+                const mid = size >> 1;
+                // Two Black corners and two Black center squares on an even-sized board
+                return [
+                    0,
+                    size * size - 1,
+                    (mid - 1) * size + (mid - 1),
+                    mid * size + mid
+                ];
+            }
+
+            function getOpeningWhiteCells(size, blackRemovedIdx) {
+                const r = Math.floor(blackRemovedIdx / size);
+                const c = blackRemovedIdx % size;
+                const cells = [];
+                for (const [dr, dc] of DIRS) {
+                    const nr = r + dr;
+                    const nc = c + dc;
+                    if (nr >= 0 && nr < size && nc >= 0 && nc < size) {
+                        cells.push(nr * size + nc);
+                    }
+                }
+                return cells;
+            }
+
+            function getLegalMoves(board, size, player) {
+                const opp = player === BLACK ? WHITE : BLACK;
+                const moves = [];
+
+                for (let r = 0; r < size; r++) {
+                    for (let c = 0; c < size; c++) {
+                        const from = r * size + c;
+                        if (board[from] !== player) continue;
+
+                        for (const [dr, dc] of DIRS) {
+                            let jumps = 0;
+                            let cr = r;
+                            let cc = c;
+
+                            while (true) {
+                                const mr = cr + dr;
+                                const mc = cc + dc;
+                                const lr = cr + 2 * dr;
+                                const lc = cc + 2 * dc;
+
+                                if (lr < 0 || lr >= size || lc < 0 || lc >= size) break;
+                                if (board[mr * size + mc] !== opp) break;
+                                if (board[lr * size + lc] !== EMPTY) break;
+
+                                jumps += 1;
+                                cr = lr;
+                                cc = lc;
+                                moves.push({
+                                    from,
+                                    to: lr * size + lc,
+                                    dr,
+                                    dc,
+                                    jumps
+                                });
+                            }
+                        }
+                    }
+                }
+
+                return moves;
+            }
+
+            function getCapturedIndices(size, move) {
+                const captured = [];
+                const startR = Math.floor(move.from / size);
+                const startC = move.from % size;
+                for (let j = 0; j < move.jumps; j++) {
+                    const mr = startR + (2 * j + 1) * move.dr;
+                    const mc = startC + (2 * j + 1) * move.dc;
+                    captured.push(mr * size + mc);
+                }
+                return captured;
+            }
+
+            function applyMove(board, size, move, player) {
+                const next = board.slice();
+                next[move.from] = EMPTY;
+                const startR = Math.floor(move.from / size);
+                const startC = move.from % size;
+                for (let j = 0; j < move.jumps; j++) {
+                    const mr = startR + (2 * j + 1) * move.dr;
+                    const mc = startC + (2 * j + 1) * move.dc;
+                    next[mr * size + mc] = EMPTY;
+                }
+                next[move.to] = player;
+                return next;
+            }
+
+            function countMobility(board, size, player) {
+                const opp = player === BLACK ? WHITE : BLACK;
+                let moveCount = 0;
+                let movablePieces = 0;
+
+                for (let r = 0; r < size; r++) {
+                    for (let c = 0; c < size; c++) {
+                        if (board[r * size + c] !== player) continue;
+                        let pieceHasMove = false;
+
+                        for (const [dr, dc] of DIRS) {
+                            let cr = r;
+                            let cc = c;
+                            while (true) {
+                                const mr = cr + dr;
+                                const mc = cc + dc;
+                                const lr = cr + 2 * dr;
+                                const lc = cc + 2 * dc;
+                                if (lr < 0 || lr >= size || lc < 0 || lc >= size) break;
+                                if (board[mr * size + mc] !== opp) break;
+                                if (board[lr * size + lc] !== EMPTY) break;
+                                moveCount += 1;
+                                pieceHasMove = true;
+                                cr = lr;
+                                cc = lc;
+                            }
+                        }
+
+                        if (pieceHasMove) movablePieces += 1;
+                    }
+                }
+
+                return { moveCount, movablePieces };
+            }
+
+            // --- Embedded Mobility-Based Alpha-Beta AI (White) ---
+            function evaluate(board, size) {
+                const ai = countMobility(board, size, WHITE);
+                const human = countMobility(board, size, BLACK);
+                return (ai.moveCount - human.moveCount) * 12 + (ai.movablePieces - human.movablePieces) * 18;
+            }
+
+            function alphabeta(board, size, depth, alpha, beta, player, deadline) {
+                if (deadline && Date.now() > deadline) {
+                    return { score: 0, move: null, aborted: true };
+                }
+
+                const moves = getLegalMoves(board, size, player);
+                if (moves.length === 0) {
+                    // Player to move has no legal jumps -> loses
+                    const terminalScore = player === WHITE ? (-100000 - depth) : (100000 + depth);
+                    return { score: terminalScore, move: null, aborted: false };
+                }
+
+                if (depth === 0) {
+                    return { score: evaluate(board, size), move: null, aborted: false };
+                }
+
+                // Prefer multi-jumps first for faster alpha-beta pruning
+                if (moves.length > 1) {
+                    moves.sort((a, b) => b.jumps - a.jumps);
+                }
+
+                let bestMove = moves[0];
+
+                if (player === WHITE) {
+                    let bestScore = -Infinity;
+                    for (const move of moves) {
+                        const nextBoard = applyMove(board, size, move, WHITE);
+                        const res = alphabeta(nextBoard, size, depth - 1, alpha, beta, BLACK, deadline);
+                        if (res.aborted) return res;
+                        if (res.score > bestScore) {
+                            bestScore = res.score;
+                            bestMove = move;
+                        }
+                        if (bestScore > alpha) alpha = bestScore;
+                        if (beta <= alpha) break;
+                    }
+                    return { score: bestScore, move: bestMove, aborted: false };
+                } else {
+                    let bestScore = Infinity;
+                    for (const move of moves) {
+                        const nextBoard = applyMove(board, size, move, BLACK);
+                        const res = alphabeta(nextBoard, size, depth - 1, alpha, beta, WHITE, deadline);
+                        if (res.aborted) return res;
+                        if (res.score < bestScore) {
+                            bestScore = res.score;
+                            bestMove = move;
+                        }
+                        if (bestScore < beta) beta = bestScore;
+                        if (beta <= alpha) break;
+                    }
+                    return { score: bestScore, move: bestMove, aborted: false };
+                }
+            }
+
+            function chooseAIOpening(board, size, blackRemovedIdx, difficulty) {
+                const candidates = getOpeningWhiteCells(size, blackRemovedIdx);
+                if (candidates.length <= 1 || difficulty === 'easy') {
+                    return candidates[Math.floor(Math.random() * candidates.length)];
+                }
+
+                const depth = difficulty === 'hard' ? 4 : 2;
+                const deadline = Date.now() + 140;
+                let bestIdx = candidates[0];
+                let bestScore = -Infinity;
+
+                for (const idx of candidates) {
+                    const nextBoard = board.slice();
+                    nextBoard[idx] = EMPTY;
+                    const res = alphabeta(nextBoard, size, depth, -Infinity, Infinity, BLACK, deadline);
+                    if (!res.aborted && res.score > bestScore) {
+                        bestScore = res.score;
+                        bestIdx = idx;
+                    }
+                }
+                return bestIdx;
+            }
+
+            function chooseAIMove(board, size, difficulty) {
+                const moves = getLegalMoves(board, size, WHITE);
+                if (moves.length === 0) return null;
+                if (moves.length === 1) return moves[0];
+
+                if (difficulty === 'easy') {
+                    if (Math.random() < 0.45) {
+                        return moves[Math.floor(Math.random() * moves.length)];
+                    }
+                    let bestMove = moves[0];
+                    let bestScore = -Infinity;
+                    for (const move of moves) {
+                        const nextBoard = applyMove(board, size, move, WHITE);
+                        const score = evaluate(nextBoard, size) + (Math.random() * 24 - 12);
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestMove = move;
+                        }
+                    }
+                    return bestMove;
+                }
+
+                const maxDepth = difficulty === 'hard' ? 10 : 3;
+                const budgetMs = difficulty === 'hard' ? 200 : 100;
+                const deadline = Date.now() + budgetMs;
+
+                let bestMove = moves[0];
+                for (let d = 1; d <= maxDepth; d++) {
+                    const res = alphabeta(board, size, d, -Infinity, Infinity, WHITE, deadline);
+                    if (res.aborted) break;
+                    if (res.move) bestMove = res.move;
+                    // Stop early if forced win/loss already discovered
+                    if (Math.abs(res.score) >= 90000) break;
+                }
+                return bestMove;
+            }
+
+            // --- DOM Rendering & Interaction ---
+            function countStones(board) {
+                let black = 0;
+                let white = 0;
+                for (let i = 0; i < board.length; i++) {
+                    if (board[i] === BLACK) black++;
+                    else if (board[i] === WHITE) white++;
+                }
+                return { black, white };
+            }
+
+            function setStatus(text, iconMode = 'black', highlight = false) {
+                els.statusText.textContent = text;
+                els.turnIcon.className = `mini-stone ${iconMode}`;
+                els.statusBar.classList.toggle('highlight', highlight);
+            }
+
+            function buildBoardDOM() {
+                els.board.dataset.size = String(state.size);
+                els.board.style.gridTemplateColumns = `repeat(${state.size}, minmax(0, 1fr))`;
+                els.board.style.gridTemplateRows = `repeat(${state.size}, minmax(0, 1fr))`;
+                els.board.innerHTML = '';
+
+                for (let i = 0; i < state.size * state.size; i++) {
+                    const r = Math.floor(i / state.size);
+                    const c = i % state.size;
+                    const cell = document.createElement('button');
+                    cell.type = 'button';
+                    cell.className = 'cell' + ((r + c) % 2 === 1 ? ' alt' : '');
+                    cell.dataset.index = i;
+                    cell.setAttribute('aria-label', `Row ${r + 1}, Column ${c + 1}`);
+                    cell.addEventListener('click', () => handleCellClick(i));
+                    cell.addEventListener('mouseenter', () => handleCellHover(i, true));
+                    cell.addEventListener('mouseleave', () => handleCellHover(i, false));
+                    els.board.appendChild(cell);
+                }
+            }
+
+            function getMovesFrom(idx) {
+                if (state.phase !== 'play' || state.turn !== BLACK || state.animating) return [];
+                return getLegalMoves(state.board, state.size, BLACK).filter(m => m.from === idx);
+            }
+
+            function renderBoard(boardToShow = state.board) {
+                const { black, white } = countStones(boardToShow);
+                els.blackCount.textContent = black;
+                els.whiteCount.textContent = white;
+                els.moveCounter.textContent = `Move ${state.moveNumber}`;
+
+                const openingChoices = (!state.animating && state.phase === 'opening-black')
+                    ? new Set(getOpeningBlackCells(state.size))
+                    : new Set();
+
+                const allHumanMoves = (!state.animating && state.phase === 'play' && state.turn === BLACK)
+                    ? getLegalMoves(boardToShow, state.size, BLACK)
+                    : [];
+                const movableSet = new Set(allHumanMoves.map(m => m.from));
+
+                const targetMap = new Map();
+                if (state.selected !== null && !state.animating && state.phase === 'play' && state.turn === BLACK) {
+                    for (const m of allHumanMoves) {
+                        if (m.from === state.selected) {
+                            targetMap.set(m.to, m);
+                        }
+                    }
+                }
+
+                const lastSet = new Set(state.lastMoveCells);
+                const children = els.board.children;
+
+                for (let i = 0; i < children.length; i++) {
+                    const cell = children[i];
+                    const r = Math.floor(i / state.size);
+                    const c = i % state.size;
+                    const val = boardToShow[i];
+
+                    cell.className = 'cell' + ((r + c) % 2 === 1 ? ' alt' : '');
+                    if (lastSet.has(i)) cell.classList.add('last-move');
+                    if (openingChoices.has(i)) cell.classList.add('opening-choice');
+                    if (movableSet.has(i)) cell.classList.add('clickable');
+                    if (state.selected === i) cell.classList.add('selected');
+                    if (targetMap.has(i)) cell.classList.add('target');
+
+                    const interactive = openingChoices.has(i) || movableSet.has(i) || targetMap.has(i);
+                    cell.disabled = !interactive;
+
+                    if (val === BLACK) {
+                        cell.innerHTML = '<span class="stone black"></span>';
+                    } else if (val === WHITE) {
+                        cell.innerHTML = '<span class="stone white"></span>';
+                    } else {
+                        cell.innerHTML = '';
+                    }
+                }
+            }
+
+            function handleCellHover(idx, entering) {
+                // Clear previous hover previews
+                const cells = els.board.children;
+                for (let i = 0; i < cells.length; i++) {
+                    cells[i].classList.remove('jump-preview');
+                }
+                if (!entering || state.selected === null || state.animating) return;
+                const move = getMovesFrom(state.selected).find(m => m.to === idx);
+                if (!move) return;
+                for (const capIdx of getCapturedIndices(state.size, move)) {
+                    if (cells[capIdx]) cells[capIdx].classList.add('jump-preview');
+                }
+            }
+
+            function sleep(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+
+            async function executeJump(move, player) {
+                const currentGameId = state.gameId;
+                state.animating = true;
+                state.selected = null;
+                const visualBoard = state.board.slice();
+                const startR = Math.floor(move.from / state.size);
+                const startC = move.from % state.size;
+
+                let curR = startR;
+                let curC = startC;
+                const trail = [move.from];
+
+                renderBoard(visualBoard);
+
+                for (let j = 0; j < move.jumps; j++) {
+                    const mr = curR + move.dr;
+                    const mc = curC + move.dc;
+                    const lr = curR + 2 * move.dr;
+                    const lc = curC + 2 * move.dc;
+
+                    const fromIdx = curR * state.size + curC;
+                    const midIdx = mr * state.size + mc;
+                    const toIdx = lr * state.size + lc;
+
+                    // Flash stone being jumped
+                    const midCell = els.board.children[midIdx];
+                    if (midCell) midCell.classList.add('captured-flash');
+                    await sleep(130);
+                    if (state.gameId !== currentGameId) return;
+
+                    visualBoard[fromIdx] = EMPTY;
+                    visualBoard[midIdx] = EMPTY;
+                    visualBoard[toIdx] = player;
+                    trail.push(toIdx);
+                    state.lastMoveCells = [move.from, toIdx];
+                    renderBoard(visualBoard);
+
+                    curR = lr;
+                    curC = lc;
+                    if (j < move.jumps - 1) {
+                        await sleep(170);
+                        if (state.gameId !== currentGameId) return;
+                    }
+                }
+
+                state.board = applyMove(state.board, state.size, move, player);
+                state.lastMoveCells = [move.from, move.to];
+                state.moveNumber += 1;
+                state.animating = false;
+
+                const nextPlayer = player === BLACK ? WHITE : BLACK;
+                const nextMoves = getLegalMoves(state.board, state.size, nextPlayer);
+
+                if (nextMoves.length === 0) {
+                    state.phase = 'over';
+                    state.turn = null;
+                    renderBoard();
+                    if (player === BLACK) {
+                        setStatus('You win! Computer has no legal jumps left.', 'done', true);
+                    } else {
+                        setStatus('Computer wins! You have no legal jumps left.', 'done', true);
+                    }
+                    return;
+                }
+
+                state.turn = nextPlayer;
+                renderBoard();
+
+                if (nextPlayer === BLACK) {
+                    setStatus('Your turn — select a Black stone to jump.', 'black', false);
+                } else {
+                    setStatus('Computer is thinking…', 'white', false);
+                    scheduleAITurn(currentGameId);
+                }
+            }
+
+            function handleCellClick(idx) {
+                if (state.animating || state.phase === 'over') return;
+
+                if (state.phase === 'opening-black') {
+                    const valid = getOpeningBlackCells(state.size);
+                    if (!valid.includes(idx)) return;
+
+                    const currentGameId = state.gameId;
+                    state.board[idx] = EMPTY;
+                    state.lastRemoved = idx;
+                    state.lastMoveCells = [idx];
+                    state.phase = 'opening-white';
+                    state.turn = WHITE;
+                    state.moveNumber = 2;
+                    renderBoard();
+                    setStatus('Computer is removing an adjacent White stone…', 'white', false);
+
+                    setTimeout(() => {
+                        if (state.gameId !== currentGameId || state.phase !== 'opening-white') return;
+                        const aiRemove = chooseAIOpening(state.board, state.size, state.lastRemoved, state.difficulty);
+                        state.board[aiRemove] = EMPTY;
+                        state.lastMoveCells = [aiRemove];
+                        state.phase = 'play';
+                        state.turn = BLACK;
+                        state.moveNumber = 3;
+                        renderBoard();
+                        setStatus('Your turn — select a Black stone to jump.', 'black', false);
+                    }, 420);
+                    return;
+                }
+
+                if (state.phase === 'play' && state.turn === BLACK) {
+                    // Clicking a valid landing destination for currently selected stone
+                    if (state.selected !== null) {
+                        const jumpMove = getMovesFrom(state.selected).find(m => m.to === idx);
+                        if (jumpMove) {
+                            executeJump(jumpMove, BLACK);
+                            return;
+                        }
+                    }
+
+                    // Toggle or switch selected movable Black stone
+                    if (state.selected === idx) {
+                        state.selected = null;
+                        renderBoard();
+                        setStatus('Your turn — select a Black stone to jump.', 'black', false);
+                        return;
+                    }
+
+                    const movesFromHere = getMovesFrom(idx);
+                    if (movesFromHere.length > 0) {
+                        state.selected = idx;
+                        renderBoard();
+                        const hasMulti = movesFromHere.some(m => m.jumps > 1);
+                        setStatus(
+                            hasMulti
+                                ? 'Choose a highlighted square to jump (single or multi-jump).'
+                                : 'Choose a highlighted square to complete your jump.',
+                            'black',
+                            true
+                        );
+                    }
+                }
+            }
+
+            function scheduleAITurn(expectedGameId) {
+                setTimeout(() => {
+                    if (state.gameId !== expectedGameId || state.phase !== 'play' || state.turn !== WHITE) return;
+                    const move = chooseAIMove(state.board, state.size, state.difficulty);
+                    if (move) {
+                        executeJump(move, WHITE);
+                    }
+                }, 400);
+            }
+
+            function startNewGame() {
+                state.gameId += 1;
+                state.board = createInitialBoard(state.size);
+                state.phase = 'opening-black';
+                state.turn = BLACK;
+                state.selected = null;
+                state.lastRemoved = null;
+                state.lastMoveCells = [];
+                state.animating = false;
+                state.moveNumber = 1;
+                buildBoardDOM();
+                renderBoard();
+                setStatus('Opening: remove a highlighted Black stone (center or corner).', 'black', true);
+            }
+
+            // --- Theme & Controls ---
+            function syncThemeLabel() {
+                const isDark = document.body.classList.contains('dark-mode');
+                els.themeLabel.textContent = isDark ? 'Light' : 'Dark';
+            }
+
+            els.themeToggle.addEventListener('click', () => {
+                document.body.classList.toggle('dark-mode');
+                const isDark = document.body.classList.contains('dark-mode');
+                localStorage.setItem('dark-mode', isDark);
+                syncThemeLabel();
+            });
+
+            els.newGameBtn.addEventListener('click', startNewGame);
+
+            els.rulesToggle.addEventListener('click', () => {
+                const isOpen = els.rulesPanel.classList.toggle('open');
+                els.rulesToggle.setAttribute('aria-expanded', String(isOpen));
+            });
+
+            els.sizeBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const nextSize = Number(btn.dataset.size);
+                    if (nextSize === state.size) return;
+                    state.size = nextSize;
+                    els.sizeBtns.forEach(b => b.classList.toggle('active', b === btn));
+                    startNewGame();
+                });
+            });
+
+            els.diffBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.difficulty = btn.dataset.difficulty;
+                    els.diffBtns.forEach(b => b.classList.toggle('active', b === btn));
+                });
+            });
+
+            // Initialize
+            syncThemeLabel();
+            startNewGame();
+        })();
+    </script>
+</body>
+</html>

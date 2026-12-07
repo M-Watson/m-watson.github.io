@@ -105,6 +105,108 @@
       .banner-battleship {
         background: linear-gradient(135deg, #091e3a 0%, #102a4e 50%, #1b3a63 100%);
       }
+      .banner-mancala {
+        background: linear-gradient(135deg, #3b2618 0%, #5c3d28 50%, #7c5234 100%);
+      }
+      .banner-konane {
+        background: linear-gradient(135deg, #1c1917 0%, #292524 50%, #44403c 100%);
+      }
+
+      /* Konane Banner Artwork */
+      .kn-preview {
+        display: grid;
+        grid-template-columns: repeat(4, 22px);
+        grid-template-rows: repeat(4, 22px);
+        gap: 4px;
+        background: rgba(255, 248, 235, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 12px;
+        padding: 8px;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+      }
+      .kn-cell {
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .kn-stone {
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+      }
+      .kn-stone.black {
+        background: radial-gradient(circle at 35% 30%, #475569, #0f172a);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.6);
+      }
+      .kn-stone.white {
+        background: radial-gradient(circle at 35% 30%, #ffffff, #cbd5e1);
+        box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      }
+      .kn-cell.target::after {
+        content: '';
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        border: 2px solid #a78bfa;
+      }
+
+      /* Mancala Banner Artwork */
+      .mc-preview {
+        display: grid;
+        grid-template-columns: 26px 1fr 26px;
+        gap: 8px;
+        align-items: center;
+        background: rgba(255, 248, 235, 0.14);
+        border: 1px solid rgba(255, 237, 213, 0.28);
+        border-radius: 18px;
+        padding: 10px 12px;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+      }
+      .mc-store {
+        height: 54px;
+        border-radius: 13px;
+        background: rgba(0, 0, 0, 0.28);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fde68a;
+        font-size: 0.72rem;
+        font-weight: 700;
+      }
+      .mc-rows {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .mc-row {
+        display: flex;
+        gap: 6px;
+      }
+      .mc-pit {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.28);
+        display: grid;
+        grid-template-columns: repeat(2, 5px);
+        align-content: center;
+        justify-content: center;
+        gap: 2px;
+      }
+      .mc-seed {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #a78bfa;
+      }
+      .mc-seed.teal {
+        background: #2dd4bf;
+      }
+      .mc-seed.gold {
+        background: #fbbf24;
+      }
 
       /* Battleship Banner Artwork */
       .bs-preview {
@@ -344,6 +446,84 @@
       </header>
 
       <main class="games-grid">
+        <!-- Mancala Card -->
+        <a href="./mancala/" class="game-card">
+          <div class="game-banner banner-mancala">
+            <div class="mc-preview">
+              <div class="mc-store">12</div>
+              <div class="mc-rows">
+                <div class="mc-row">
+                  <span class="mc-pit"><span class="mc-seed teal"></span><span class="mc-seed gold"></span><span class="mc-seed"></span><span class="mc-seed teal"></span></span>
+                  <span class="mc-pit"><span class="mc-seed gold"></span><span class="mc-seed teal"></span></span>
+                  <span class="mc-pit"><span class="mc-seed"></span><span class="mc-seed gold"></span><span class="mc-seed teal"></span></span>
+                  <span class="mc-pit"><span class="mc-seed teal"></span><span class="mc-seed"></span><span class="mc-seed gold"></span><span class="mc-seed"></span></span>
+                </div>
+                <div class="mc-row">
+                  <span class="mc-pit"><span class="mc-seed"></span><span class="mc-seed gold"></span><span class="mc-seed teal"></span><span class="mc-seed"></span></span>
+                  <span class="mc-pit"><span class="mc-seed teal"></span><span class="mc-seed gold"></span><span class="mc-seed"></span></span>
+                  <span class="mc-pit"><span class="mc-seed"></span><span class="mc-seed teal"></span></span>
+                  <span class="mc-pit"><span class="mc-seed gold"></span><span class="mc-seed"></span><span class="mc-seed teal"></span><span class="mc-seed gold"></span></span>
+                </div>
+              </div>
+              <div class="mc-store">16</div>
+            </div>
+          </div>
+          <div class="game-content">
+            <div class="game-tags">
+              <span class="game-tag">Strategy</span>
+              <span class="game-tag">Vs Computer AI</span>
+              <span class="game-tag">1 Player</span>
+            </div>
+            <h2 class="game-title">Mancala</h2>
+            <p class="game-desc">
+              Classic Kalah count-and-capture strategy against an alpha-beta computer opponent. Sow seeds counter-clockwise, chain free turns, and capture across the board.
+            </p>
+            <div class="game-footer">
+              <span class="game-meta">3 AI Levels · Kalah Rules</span>
+              <span class="play-btn">Play Now →</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Konane Card -->
+        <a href="./konane/" class="game-card">
+          <div class="game-banner banner-konane">
+            <div class="kn-preview">
+              <span class="kn-cell"><span class="kn-stone black"></span></span>
+              <span class="kn-cell"><span class="kn-stone white"></span></span>
+              <span class="kn-cell"><span class="kn-stone black"></span></span>
+              <span class="kn-cell"><span class="kn-stone white"></span></span>
+              <span class="kn-cell"><span class="kn-stone white"></span></span>
+              <span class="kn-cell target"></span>
+              <span class="kn-cell"><span class="kn-stone white"></span></span>
+              <span class="kn-cell"><span class="kn-stone black"></span></span>
+              <span class="kn-cell"><span class="kn-stone black"></span></span>
+              <span class="kn-cell"><span class="kn-stone white"></span></span>
+              <span class="kn-cell"></span>
+              <span class="kn-cell"><span class="kn-stone white"></span></span>
+              <span class="kn-cell"><span class="kn-stone white"></span></span>
+              <span class="kn-cell"><span class="kn-stone black"></span></span>
+              <span class="kn-cell"><span class="kn-stone white"></span></span>
+              <span class="kn-cell"><span class="kn-stone black"></span></span>
+            </div>
+          </div>
+          <div class="game-content">
+            <div class="game-tags">
+              <span class="game-tag">Strategy</span>
+              <span class="game-tag">Vs Computer AI</span>
+              <span class="game-tag">1 Player</span>
+            </div>
+            <h2 class="game-title">Konane</h2>
+            <p class="game-desc">
+              Traditional Hawaiian checkers against a mobility-driven computer AI. Leap orthogonally over opponent stones in single or straight-line multi-jumps until only one player can move.
+            </p>
+            <div class="game-footer">
+              <span class="game-meta">6×6 & 8×8 · 3 AI Levels</span>
+              <span class="play-btn">Play Now →</span>
+            </div>
+          </div>
+        </a>
+
         <!-- Battleship Card -->
         <a href="./battleship/" class="game-card">
           <div class="game-banner banner-battleship">

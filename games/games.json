@@ -1,5 +1,19 @@
 [
   {
+    "title": "Mancala",
+    "slug": "mancala",
+    "path": "games/mancala/",
+    "summary": "Classic Kalah count-and-capture strategy vs computer AI. Sow seeds counter-clockwise, chain free turns, and outscore the opponent.",
+    "tags": ["Strategy", "Vs Computer", "1 Player"]
+  },
+  {
+    "title": "Konane",
+    "slug": "konane",
+    "path": "games/konane/",
+    "summary": "Traditional Hawaiian checkers vs computer AI. Make orthogonal capture jumps and be the last player with a legal move.",
+    "tags": ["Strategy", "Vs Computer", "1 Player"]
+  },
+  {
     "title": "Battleship",
     "slug": "battleship",
     "path": "games/battleship/",

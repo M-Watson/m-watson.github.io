@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mancala | M-Watson</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Oxygen">
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --text-color: #1e293b;
+            --muted-text: #64748b;
+            --surface-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --accent-color: #5b21b6;
+            --accent-hover: #4c1d95;
+            --accent-soft: rgba(91, 33, 182, 0.1);
+            --board-bg: #efe9df;
+            --board-border: #d8ccb8;
+            --pit-bg: #e1d6c5;
+            --pit-hover: #d8cab4;
+            --pit-active: #c4b5fd;
+            --store-bg: #dcd0bc;
+            --seed-human: #5b21b6;
+            --seed-ai: #0f766e;
+            --seed-neutral: #7c5c3b;
+            --capture-ring: #f59e0b;
+            --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+        }
+
+        body.dark-mode {
+            --bg-color: #0b0f17;
+            --text-color: #f1f5f9;
+            --muted-text: #94a3b8;
+            --surface-bg: #131b26;
+            --border-color: #243447;
+            --accent-color: #8b5cf6;
+            --accent-hover: #7c3aed;
+            --accent-soft: rgba(139, 92, 246, 0.16);
+            --board-bg: #1a2230;
+            --board-border: #2c394d;
+            --pit-bg: #111722;
+            --pit-hover: #1e293b;
+            --pit-active: rgba(139, 92, 246, 0.35);
+            --store-bg: #0f151f;
+            --seed-human: #a78bfa;
+            --seed-ai: #2dd4bf;
+            --seed-neutral: #d4a373;
+            --capture-ring: #fbbf24;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Oxygen', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 1.5rem 1rem 2.5rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: background-color 0.25s, color 0.25s;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 820px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Top Bar */
+        .top-nav {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: var(--accent-color);
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .icon-btn {
+            background: var(--surface-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-size: 0.85rem;
+            font-family: inherit;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .icon-btn:hover {
+            border-color: var(--accent-color);
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2rem;
+            color: var(--accent-color);
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            margin: 0.25rem 0 0;
+            color: var(--muted-text);
+            font-size: 0.95rem;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .segmented {
+            display: inline-flex;
+            background: var(--surface-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 3px;
+            gap: 2px;
+        }
+
+        .seg-btn {
+            border: none;
+            background: transparent;
+            color: var(--muted-text);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .seg-btn.active {
+            background: var(--accent-color);
+            color: #ffffff;
+        }
+
+        .btn {
+            border: 1px solid var(--border-color);
+            background: var(--surface-bg);
+            color: var(--text-color);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            transition: border-color 0.2s, background-color 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            border-color: var(--accent-color);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+
+        /* Status Bar */
+        .status-bar {
+            width: 100%;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.55rem 1rem;
+            margin-bottom: 1rem;
+            border-radius: 10px;
+            background: var(--surface-bg);
+            border: 1px solid var(--border-color);
+            font-size: 0.98rem;
+            font-weight: 600;
+            text-align: center;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .status-bar.highlight {
+            border-color: var(--accent-color);
+            background: var(--accent-soft);
+        }
+
+        .turn-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            background: var(--seed-human);
+        }
+
+        .turn-dot.ai {
+            background: var(--seed-ai);
+        }
+
+        .turn-dot.done {
+            background: var(--capture-ring);
+        }
+
+        /* Board */
+        .board-wrap {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .side-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 0.75rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted-text);
+        }
+
+        .direction-hint {
+            font-weight: 400;
+            text-transform: none;
+            letter-spacing: 0;
+            opacity: 0.8;
+        }
+
+        .mobile-col-labels {
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            text-align: center;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted-text);
+            padding: 0 0.5rem;
+        }
+
+        .board {
+            width: 100%;
+            background: var(--board-bg);
+            border: 2px solid var(--board-border);
+            border-radius: 26px;
+            padding: 18px;
+            box-shadow: var(--shadow);
+            display: grid;
+            grid-template-columns: 88px 1fr 88px;
+            gap: 16px;
+            align-items: stretch;
+            user-select: none;
+        }
+
+        .store {
+            background: var(--store-bg);
+            border-radius: 44px;
+            border: 2px solid transparent;
+            box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.14);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 8px;
+            position: relative;
+            min-width: 0;
+            transition: border-color 0.2s, transform 0.18s;
+        }
+
+        .store-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted-text);
+            flex-shrink: 0;
+        }
+
+        .store-seeds {
+            display: flex;
+            flex-wrap: wrap;
+            align-content: center;
+            justify-content: center;
+            gap: 4px;
+            width: 56px;
+            min-height: 84px;
+            padding: 6px 0;
+        }
+
+        .store-count {
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .pits-area {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        .pit-row {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .pit {
+            appearance: none;
+            -webkit-appearance: none;
+            margin: 0;
+            font: inherit;
+            color: inherit;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            min-width: 0;
+            min-height: 0;
+            background: var(--pit-bg);
+            border: 2px solid transparent;
+            border-radius: 50%;
+            box-shadow: inset 0 4px 9px rgba(0, 0, 0, 0.14);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 8px;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .pit.playable {
+            cursor: pointer;
+        }
+
+        @media (hover: hover) {
+            .pit.playable:hover {
+                background: var(--pit-hover);
+                border-color: var(--accent-color);
+                transform: translateY(-2px);
+            }
+        }
+
+        .pit.playable:focus-visible {
+            background: var(--pit-hover);
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        .pit.playable:active {
+            transform: scale(0.96);
+        }
+
+        .pit.disabled {
+            cursor: default;
+        }
+
+        .pit.empty .pit-count {
+            opacity: 0.4;
+        }
+
+        .pit.pulse,
+        .store.pulse {
+            border-color: var(--accent-color);
+            transform: scale(1.05);
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.1), 0 0 0 3px var(--accent-soft);
+        }
+
+        .pit.capture-flash,
+        .store.capture-flash {
+            border-color: var(--capture-ring);
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
+        }
+
+        .pit-seeds {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            max-width: 72%;
+            max-height: 62%;
+            pointer-events: none;
+        }
+
+        .seed {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--seed-neutral);
+            box-shadow: inset -1px -1px 2px rgba(0, 0, 0, 0.25), 0 1px 1px rgba(255, 255, 255, 0.2);
+        }
+
+        .seed.s1 { background: var(--seed-human); }
+        .seed.s2 { background: var(--seed-ai); }
+        .seed.s3 { background: var(--seed-neutral); }
+
+        .pit-count {
+            position: absolute;
+            bottom: -10px;
+            background: var(--surface-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            font-size: 0.78rem;
+            font-weight: 700;
+            min-width: 24px;
+            height: 20px;
+            padding: 0 6px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .pit-row.ai-row .pit-count {
+            bottom: auto;
+            top: -10px;
+        }
+
+        .pit-key {
+            position: absolute;
+            top: 4px;
+            font-size: 0.62rem;
+            font-weight: 700;
+            color: var(--muted-text);
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        /* Collapsible Rules */
+        .rules-panel {
+            width: 100%;
+            margin-top: 1.25rem;
+            background: var(--surface-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            font-size: 0.9rem;
+            line-height: 1.55;
+            color: var(--muted-text);
+            display: none;
+        }
+
+        .rules-panel.open {
+            display: block;
+        }
+
+        .rules-panel h2 {
+            margin: 0 0 0.5rem;
+            font-size: 1rem;
+            color: var(--text-color);
+        }
+
+        .rules-panel ul {
+            margin: 0;
+            padding-left: 1.2rem;
+        }
+
+        .rules-panel li {
+            margin-bottom: 0.35rem;
+        }
+
+        .rules-panel strong {
+            color: var(--text-color);
+        }
+
+        /* Tablet & Narrow Landscape Horizontal Board */
+        @media (max-width: 760px) and (min-width: 641px) {
+            .board {
+                grid-template-columns: 66px 1fr 66px;
+                gap: 10px;
+                padding: 14px;
+                border-radius: 22px;
+            }
+
+            .pit-row {
+                gap: 8px;
+            }
+
+            .pit {
+                padding: 5px;
+            }
+
+            .seed {
+                width: 7px;
+                height: 7px;
+            }
+
+            .store-seeds {
+                width: 44px;
+                min-height: 58px;
+                gap: 3px;
+            }
+
+            .store-count {
+                font-size: 1.25rem;
+            }
+
+            .pit-key {
+                display: none;
+            }
+        }
+
+        /* Compact Mobile Landscape (short viewport height) */
+        @media (max-height: 460px) and (orientation: landscape) {
+            body {
+                padding: 0.5rem 0.75rem 1rem;
+            }
+
+            .top-nav {
+                margin-bottom: 0.4rem;
+            }
+
+            header {
+                margin-bottom: 0.45rem;
+            }
+
+            h1 {
+                font-size: 1.4rem;
+            }
+
+            .subtitle {
+                display: none;
+            }
+
+            .controls {
+                margin-bottom: 0.5rem;
+                gap: 0.4rem;
+            }
+
+            .status-bar {
+                min-height: 34px;
+                padding: 0.35rem 0.75rem;
+                margin-bottom: 0.5rem;
+                font-size: 0.85rem;
+            }
+
+            .board {
+                max-width: 660px;
+                margin: 0 auto;
+                padding: 10px 12px;
+                gap: 10px;
+            }
+
+            .pits-area {
+                gap: 10px;
+            }
+        }
+
+        /* Mobile Portrait: Vertical Counter-Clockwise Board */
+        @media (max-width: 640px) {
+            body {
+                padding: 0.75rem 0.75rem 1.75rem;
+            }
+
+            .top-nav {
+                margin-bottom: 0.65rem;
+            }
+
+            header {
+                margin-bottom: 0.65rem;
+            }
+
+            h1 {
+                font-size: 1.6rem;
+            }
+
+            .subtitle {
+                font-size: 0.85rem;
+            }
+
+            .controls {
+                gap: 0.45rem;
+                margin-bottom: 0.75rem;
+            }
+
+            .seg-btn {
+                padding: 6px 10px;
+                font-size: 0.8rem;
+            }
+
+            .btn {
+                padding: 7px 12px;
+                font-size: 0.8rem;
+            }
+
+            .status-bar {
+                min-height: 38px;
+                padding: 0.45rem 0.75rem;
+                margin-bottom: 0.65rem;
+                font-size: 0.88rem;
+            }
+
+            .board-wrap {
+                max-width: 336px;
+                margin: 0 auto;
+                gap: 0.35rem;
+            }
+
+            .side-label {
+                display: none;
+            }
+
+            .mobile-col-labels {
+                display: grid;
+            }
+
+            .board {
+                grid-template-columns: 1fr;
+                gap: 10px;
+                padding: 12px 14px;
+                border-radius: 20px;
+            }
+
+            .store {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                padding: 8px 14px;
+                min-height: 46px;
+                border-radius: 24px;
+                gap: 8px;
+            }
+
+            .store-seeds {
+                width: auto;
+                flex: 1;
+                min-height: 20px;
+                max-height: 30px;
+                padding: 0 6px;
+                gap: 3px;
+                overflow: hidden;
+            }
+
+            .store-count {
+                font-size: 1.25rem;
+                min-width: 26px;
+                text-align: right;
+            }
+
+            .pits-area {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+                padding: 2px 8px;
+            }
+
+            .pit-row {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 8px;
+            }
+
+            /* Left column: You (0 -> 5 going down); Right column: CPU (12 -> 7 going down, sowed upward 7 -> 12) */
+            .pit-row.human-row {
+                order: 1;
+            }
+
+            .pit-row.ai-row {
+                order: 2;
+            }
+
+            .pit {
+                width: clamp(48px, 13.5vw, 58px);
+                height: clamp(48px, 13.5vw, 58px);
+                aspect-ratio: auto;
+                padding: 5px;
+            }
+
+            .seed {
+                width: 6px;
+                height: 6px;
+            }
+
+            .pit-count {
+                font-size: 0.72rem;
+                min-width: 21px;
+                height: 19px;
+                padding: 0 5px;
+            }
+
+            .pit-row.human-row .pit-count {
+                left: -13px;
+                right: auto;
+                top: 50%;
+                bottom: auto;
+                transform: translateY(-50%);
+            }
+
+            .pit-row.ai-row .pit-count {
+                right: -13px;
+                left: auto;
+                top: 50%;
+                bottom: auto;
+                transform: translateY(-50%);
+            }
+
+            .pit-key {
+                display: none;
+            }
+        }
+    </style>
+    <script>
+        if (localStorage.getItem("dark-mode") === "true") {
+            document.documentElement.classList.add("dark-mode");
+        }
+    </script>
+</head>
+<body>
+    <script>
+        if (localStorage.getItem("dark-mode") === "true") {
+            document.body.classList.add("dark-mode");
+        }
+    </script>
+
+    <div class="container">
+        <nav class="top-nav">
+            <a href="../index.html" class="back-link">← Back to Games</a>
+            <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode">
+                <span id="theme-label">Dark</span>
+            </button>
+        </nav>
+
+        <header>
+            <h1>Mancala</h1>
+            <p class="subtitle">Classic Kalah vs. Computer AI</p>
+        </header>
+
+        <div class="controls">
+            <div class="segmented" role="group" aria-label="AI Difficulty">
+                <button class="seg-btn" data-difficulty="easy" type="button">Easy</button>
+                <button class="seg-btn active" data-difficulty="medium" type="button">Medium</button>
+                <button class="seg-btn" data-difficulty="hard" type="button">Hard</button>
+            </div>
+            <button class="btn btn-primary" id="new-game-btn" type="button">New Game</button>
+            <button class="btn" id="rules-toggle" type="button" aria-expanded="false">Rules</button>
+        </div>
+
+        <div class="status-bar" id="status-bar" aria-live="polite">
+            <span class="turn-dot" id="turn-dot"></span>
+            <span id="status-text">Your turn — choose a pit.</span>
+        </div>
+
+        <div class="board-wrap">
+            <div class="side-label">
+                <span>Computer</span>
+                <span class="direction-hint">← sows counter-clockwise</span>
+            </div>
+            <div class="mobile-col-labels">
+                <span>You ↓</span>
+                <span>Computer ↑</span>
+            </div>
+
+            <div class="board" id="board" role="region" aria-label="Mancala Board">
+                <!-- AI Store (index 13) -->
+                <div class="store" id="pit-13" aria-label="Computer Store">
+                    <span class="store-label">CPU</span>
+                    <div class="store-seeds" id="seeds-13"></div>
+                    <span class="store-count" id="count-13">0</span>
+                </div>
+
+                <!-- Two rows of 6 pits -->
+                <div class="pits-area">
+                    <!-- Top Row: AI pits 12 down to 7 (left to right) -->
+                    <div class="pit-row ai-row" id="ai-row"></div>
+                    <!-- Bottom Row: Human pits 0 to 5 (left to right) -->
+                    <div class="pit-row human-row" id="human-row"></div>
+                </div>
+
+                <!-- Human Store (index 6) -->
+                <div class="store" id="pit-6" aria-label="Your Store">
+                    <span class="store-label">You</span>
+                    <div class="store-seeds" id="seeds-6"></div>
+                    <span class="store-count" id="count-6">0</span>
+                </div>
+            </div>
+
+            <div class="side-label">
+                <span>You</span>
+                <span class="direction-hint">sows counter-clockwise →</span>
+            </div>
+        </div>
+
+        <section class="rules-panel" id="rules-panel">
+            <h2>How to Play (Kalah Rules)</h2>
+            <ul>
+                <li><strong>Sow:</strong> Pick any non-empty pit on your bottom row (or press keys <strong>1–6</strong>). Its seeds are dropped one by one counter-clockwise, including into your store on the right while skipping the computer's store.</li>
+                <li><strong>Free Turn:</strong> If your last seed lands in your own store, you immediately go again.</li>
+                <li><strong>Capture:</strong> If your last seed lands in an empty pit on your side and the opposite pit has seeds, you capture both into your store.</li>
+                <li><strong>Winning:</strong> When all 6 pits on either side become empty, the other player collects their remaining seeds. Most seeds in the store wins (25+ to win, 24–24 tie).</li>
+            </ul>
+        </section>
+    </div>
+
+    <script>
+        (() => {
+            // Board indices (counter-clockwise):
+            // 0..5: Human pits (left to right)
+            // 6:    Human store (right)
+            // 7..12: AI pits (right to left visually -> 12..7 left to right)
+            // 13:   AI store (left)
+            const HUMAN_STORE = 6;
+            const AI_STORE = 13;
+            const INITIAL_SEEDS = 4;
+
+            const state = {
+                board: [],
+                turn: 'human',
+                difficulty: 'medium',
+                animating: false,
+                gameOver: false,
+                gameId: 0
+            };
+
+            const els = {
+                aiRow: document.getElementById('ai-row'),
+                humanRow: document.getElementById('human-row'),
+                statusBar: document.getElementById('status-bar'),
+                statusText: document.getElementById('status-text'),
+                turnDot: document.getElementById('turn-dot'),
+                newGameBtn: document.getElementById('new-game-btn'),
+                rulesToggle: document.getElementById('rules-toggle'),
+                rulesPanel: document.getElementById('rules-panel'),
+                themeToggle: document.getElementById('theme-toggle'),
+                themeLabel: document.getElementById('theme-label'),
+                diffBtns: document.querySelectorAll('.seg-btn')
+            };
+
+            // --- Core Pure Rules Engine ---
+            function createInitialBoard() {
+                const b = new Array(14).fill(INITIAL_SEEDS);
+                b[HUMAN_STORE] = 0;
+                b[AI_STORE] = 0;
+                return b;
+            }
+
+            function isOwnPit(idx, player) {
+                return player === 'human' ? (idx >= 0 && idx <= 5) : (idx >= 7 && idx <= 12);
+            }
+
+            function getLegalMoves(board, player) {
+                const moves = [];
+                if (player === 'human') {
+                    // Order closest-to-store first for better alpha-beta pruning
+                    for (let i = 5; i >= 0; i--) {
+                        if (board[i] > 0) moves.push(i);
+                    }
+                } else {
+                    for (let i = 12; i >= 7; i--) {
+                        if (board[i] > 0) moves.push(i);
+                    }
+                }
+                return moves;
+            }
+
+            function sideSum(board, player) {
+                let sum = 0;
+                const start = player === 'human' ? 0 : 7;
+                for (let i = start; i < start + 6; i++) sum += board[i];
+                return sum;
+            }
+
+            function applyMove(board, pitIndex, player) {
+                const next = board.slice();
+                const ownStore = player === 'human' ? HUMAN_STORE : AI_STORE;
+                const oppStore = player === 'human' ? AI_STORE : HUMAN_STORE;
+
+                let seeds = next[pitIndex];
+                next[pitIndex] = 0;
+
+                let idx = pitIndex;
+                const steps = [];
+
+                while (seeds > 0) {
+                    idx = (idx + 1) % 14;
+                    if (idx === oppStore) continue;
+                    next[idx] += 1;
+                    seeds -= 1;
+                    steps.push(idx);
+                }
+
+                let extraTurn = idx === ownStore;
+                let capture = null;
+
+                if (!extraTurn && isOwnPit(idx, player) && next[idx] === 1) {
+                    const opposite = 12 - idx;
+                    if (next[opposite] > 0) {
+                        const captured = next[opposite] + 1;
+                        next[ownStore] += captured;
+                        next[idx] = 0;
+                        next[opposite] = 0;
+                        capture = { landing: idx, opposite, store: ownStore, count: captured };
+                    }
+                }
+
+                let gameOver = false;
+                let swept = false;
+                if (sideSum(next, 'human') === 0 || sideSum(next, 'ai') === 0) {
+                    gameOver = true;
+                    extraTurn = false;
+                    for (let i = 0; i <= 5; i++) {
+                        if (next[i] > 0) swept = true;
+                        next[HUMAN_STORE] += next[i];
+                        next[i] = 0;
+                    }
+                    for (let i = 7; i <= 12; i++) {
+                        if (next[i] > 0) swept = true;
+                        next[AI_STORE] += next[i];
+                        next[i] = 0;
+                    }
+                }
+
+                const nextPlayer = gameOver ? null : (extraTurn ? player : (player === 'human' ? 'ai' : 'human'));
+                return { board: next, steps, extraTurn, capture, gameOver, swept, nextPlayer };
+            }
+
+            // --- Embedded Alpha-Beta AI ---
+            function evaluate(board, gameOver) {
+                const storeDiff = board[AI_STORE] - board[HUMAN_STORE];
+                if (gameOver) {
+                    if (storeDiff > 0) return 10000 + storeDiff;
+                    if (storeDiff < 0) return -10000 + storeDiff;
+                    return 0;
+                }
+                const sideDiff = sideSum(board, 'ai') - sideSum(board, 'human');
+                return storeDiff * 10 + sideDiff * 2;
+            }
+
+            function alphabeta(board, depth, alpha, beta, player, isGameOver) {
+                if (isGameOver || depth === 0) {
+                    return { score: evaluate(board, isGameOver), move: -1 };
+                }
+
+                const moves = getLegalMoves(board, player);
+                if (moves.length === 0) {
+                    return { score: evaluate(board, true), move: -1 };
+                }
+
+                let bestMove = moves[0];
+
+                if (player === 'ai') {
+                    let bestScore = -Infinity;
+                    for (const move of moves) {
+                        const res = applyMove(board, move, 'ai');
+                        const result = alphabeta(
+                            res.board,
+                            depth - 1,
+                            alpha,
+                            beta,
+                            res.nextPlayer || 'human',
+                            res.gameOver
+                        );
+                        if (result.score > bestScore) {
+                            bestScore = result.score;
+                            bestMove = move;
+                        }
+                        if (bestScore > alpha) alpha = bestScore;
+                        if (beta <= alpha) break;
+                    }
+                    return { score: bestScore, move: bestMove };
+                } else {
+                    let bestScore = Infinity;
+                    for (const move of moves) {
+                        const res = applyMove(board, move, 'human');
+                        const result = alphabeta(
+                            res.board,
+                            depth - 1,
+                            alpha,
+                            beta,
+                            res.nextPlayer || 'ai',
+                            res.gameOver
+                        );
+                        if (result.score < bestScore) {
+                            bestScore = result.score;
+                            bestMove = move;
+                        }
+                        if (bestScore < beta) beta = bestScore;
+                        if (beta <= alpha) break;
+                    }
+                    return { score: bestScore, move: bestMove };
+                }
+            }
+
+            function chooseAIMove(board, difficulty) {
+                const moves = getLegalMoves(board, 'ai');
+                if (moves.length <= 1) return moves[0] ?? -1;
+
+                if (difficulty === 'easy') {
+                    // Occasional random move, otherwise shallow lookahead with noise
+                    if (Math.random() < 0.35) {
+                        return moves[Math.floor(Math.random() * moves.length)];
+                    }
+                    let bestMove = moves[0];
+                    let bestScore = -Infinity;
+                    for (const move of moves) {
+                        const res = applyMove(board, move, 'ai');
+                        const base = alphabeta(res.board, 1, -Infinity, Infinity, res.nextPlayer || 'human', res.gameOver).score;
+                        const noisy = base + (Math.random() * 14 - 7);
+                        if (noisy > bestScore) {
+                            bestScore = noisy;
+                            bestMove = move;
+                        }
+                    }
+                    return bestMove;
+                }
+
+                const depth = difficulty === 'hard' ? 9 : 5;
+                return alphabeta(board, depth, -Infinity, Infinity, 'ai', false).move;
+            }
+
+            // --- DOM Construction & Rendering ---
+            function buildBoardDOM() {
+                els.aiRow.innerHTML = '';
+                els.humanRow.innerHTML = '';
+
+                // AI pits: 12 down to 7 (left to right)
+                for (let idx = 12; idx >= 7; idx--) {
+                    const pit = document.createElement('div');
+                    pit.className = 'pit disabled';
+                    pit.id = `pit-${idx}`;
+                    pit.setAttribute('aria-label', `Computer pit ${13 - idx}`);
+                    pit.innerHTML = `
+                        <span class="pit-count" id="count-${idx}">0</span>
+                        <div class="pit-seeds" id="seeds-${idx}"></div>
+                    `;
+                    els.aiRow.appendChild(pit);
+                }
+
+                // Human pits: 0 to 5 (left to right)
+                for (let idx = 0; idx <= 5; idx++) {
+                    const pit = document.createElement('button');
+                    pit.type = 'button';
+                    pit.className = 'pit playable';
+                    pit.id = `pit-${idx}`;
+                    pit.dataset.index = idx;
+                    pit.setAttribute('aria-label', `Your pit ${idx + 1}`);
+                    pit.innerHTML = `
+                        <span class="pit-key">${idx + 1}</span>
+                        <div class="pit-seeds" id="seeds-${idx}"></div>
+                        <span class="pit-count" id="count-${idx}">0</span>
+                    `;
+                    pit.addEventListener('click', () => handleHumanMove(idx));
+                    els.humanRow.appendChild(pit);
+                }
+            }
+
+            function renderSeeds(container, count, maxVisual) {
+                const shown = Math.min(count, maxVisual);
+                let html = '';
+                for (let i = 0; i < shown; i++) {
+                    const variant = `s${(i % 3) + 1}`;
+                    html += `<span class="seed ${variant}"></span>`;
+                }
+                container.innerHTML = html;
+            }
+
+            function renderBoard(boardToShow = state.board) {
+                for (let idx = 0; idx < 14; idx++) {
+                    const count = boardToShow[idx];
+                    const countEl = document.getElementById(`count-${idx}`);
+                    const seedsEl = document.getElementById(`seeds-${idx}`);
+                    const pitEl = document.getElementById(`pit-${idx}`);
+
+                    countEl.textContent = count;
+                    const isStore = idx === HUMAN_STORE || idx === AI_STORE;
+                    renderSeeds(seedsEl, count, isStore ? 24 : 12);
+
+                    if (!isStore) {
+                        pitEl.classList.toggle('empty', count === 0);
+                        if (idx <= 5) {
+                            const canClick = !state.animating && !state.gameOver && state.turn === 'human' && count > 0;
+                            pitEl.classList.toggle('playable', canClick);
+                            pitEl.classList.toggle('disabled', !canClick);
+                            pitEl.disabled = !canClick;
+                            pitEl.setAttribute('aria-label', `Your pit ${idx + 1}, ${count} seed${count === 1 ? '' : 's'}`);
+                        } else {
+                            pitEl.setAttribute('aria-label', `Computer pit ${13 - idx}, ${count} seed${count === 1 ? '' : 's'}`);
+                        }
+                    }
+                }
+            }
+
+            function setStatus(text, mode = 'human', highlight = false) {
+                els.statusText.textContent = text;
+                els.turnDot.className = `turn-dot ${mode === 'ai' ? 'ai' : mode === 'done' ? 'done' : ''}`;
+                els.statusBar.classList.toggle('highlight', highlight);
+            }
+
+            function sleep(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+
+            function pulsePit(idx, className = 'pulse', duration = 180) {
+                const el = document.getElementById(`pit-${idx}`);
+                if (!el) return;
+                el.classList.add(className);
+                setTimeout(() => el.classList.remove(className), duration);
+            }
+
+            // --- Turn Execution & Animation ---
+            async function executeMove(pitIndex, player) {
+                const currentGameId = state.gameId;
+                state.animating = true;
+                renderBoard();
+
+                const result = applyMove(state.board, pitIndex, player);
+                const visualBoard = state.board.slice();
+
+                // Pick up seeds from chosen pit
+                visualBoard[pitIndex] = 0;
+                renderBoard(visualBoard);
+                pulsePit(pitIndex, 'pulse', 170);
+                await sleep(160);
+                if (state.gameId !== currentGameId) return;
+
+                // Drop one seed at a time counter-clockwise
+                const stepDelay = result.steps.length > 10 ? 95 : 135;
+                for (const targetIdx of result.steps) {
+                    visualBoard[targetIdx] += 1;
+                    renderBoard(visualBoard);
+                    pulsePit(targetIdx, 'pulse', stepDelay + 40);
+                    await sleep(stepDelay);
+                    if (state.gameId !== currentGameId) return;
+                }
+
+                // Animate capture if triggered
+                if (result.capture) {
+                    const { landing, opposite, store, count } = result.capture;
+                    pulsePit(landing, 'capture-flash', 420);
+                    pulsePit(opposite, 'capture-flash', 420);
+                    pulsePit(store, 'capture-flash', 420);
+                    setStatus(
+                        player === 'human'
+                            ? `Captured ${count} seeds!`
+                            : `Computer captured ${count} seeds!`,
+                        player,
+                        true
+                    );
+                    await sleep(320);
+                    if (state.gameId !== currentGameId) return;
+                }
+
+                // Commit authoritative final board (includes capture + end-of-game sweep)
+                state.board = result.board;
+                state.gameOver = result.gameOver;
+                state.turn = result.nextPlayer;
+                state.animating = false;
+                renderBoard();
+
+                if (state.gameOver) {
+                    const playerScore = state.board[HUMAN_STORE];
+                    const aiScore = state.board[AI_STORE];
+                    if (playerScore > aiScore) {
+                        setStatus(`You win! ${playerScore} – ${aiScore}`, 'done', true);
+                    } else if (aiScore > playerScore) {
+                        setStatus(`Computer wins! ${aiScore} – ${playerScore}`, 'done', true);
+                    } else {
+                        setStatus(`It's a tie! ${playerScore} – ${aiScore}`, 'done', true);
+                    }
+                    return;
+                }
+
+                if (result.extraTurn) {
+                    if (player === 'human') {
+                        setStatus('Free turn! Your last seed landed in your store — go again.', 'human', true);
+                    } else {
+                        setStatus('Computer earned a free turn…', 'ai', true);
+                        scheduleAIMove(currentGameId);
+                    }
+                    return;
+                }
+
+                if (state.turn === 'human') {
+                    setStatus('Your turn — choose a pit.', 'human', false);
+                } else {
+                    setStatus('Computer is thinking…', 'ai', false);
+                    scheduleAIMove(currentGameId);
+                }
+            }
+
+            function handleHumanMove(pitIndex) {
+                if (state.animating || state.gameOver || state.turn !== 'human') return;
+                if (state.board[pitIndex] <= 0) return;
+                executeMove(pitIndex, 'human');
+            }
+
+            function scheduleAIMove(expectedGameId) {
+                setTimeout(() => {
+                    if (state.gameId !== expectedGameId || state.gameOver || state.turn !== 'ai') return;
+                    const move = chooseAIMove(state.board, state.difficulty);
+                    if (move !== -1) {
+                        executeMove(move, 'ai');
+                    }
+                }, 420);
+            }
+
+            function startNewGame() {
+                state.gameId += 1;
+                state.board = createInitialBoard();
+                state.turn = 'human';
+                state.animating = false;
+                state.gameOver = false;
+                renderBoard();
+                setStatus('Your turn — choose a pit.', 'human', false);
+            }
+
+            // --- Theme & UI Listeners ---
+            function syncThemeLabel() {
+                const isDark = document.body.classList.contains('dark-mode');
+                els.themeLabel.textContent = isDark ? 'Light' : 'Dark';
+            }
+
+            els.themeToggle.addEventListener('click', () => {
+                document.body.classList.toggle('dark-mode');
+                const isDark = document.body.classList.contains('dark-mode');
+                localStorage.setItem('dark-mode', isDark);
+                syncThemeLabel();
+            });
+
+            els.newGameBtn.addEventListener('click', startNewGame);
+
+            els.rulesToggle.addEventListener('click', () => {
+                const isOpen = els.rulesPanel.classList.toggle('open');
+                els.rulesToggle.setAttribute('aria-expanded', String(isOpen));
+            });
+
+            els.diffBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.difficulty = btn.dataset.difficulty;
+                    els.diffBtns.forEach(b => b.classList.toggle('active', b === btn));
+                });
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (e.metaKey || e.ctrlKey || e.altKey) return;
+                if (e.key >= '1' && e.key <= '6') {
+                    handleHumanMove(Number(e.key) - 1);
+                }
+            });
+
+            // Initialize
+            buildBoardDOM();
+            syncThemeLabel();
+            startNewGame();
+        })();
+    </script>
+</body>
+</html>
